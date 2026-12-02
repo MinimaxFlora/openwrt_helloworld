@@ -234,7 +234,15 @@ def page(dir_path, url_path, site_root):
 					<tr>
 						<th></th>
 						<th>
-							Name
+							<a href="?sort=namedirfirst&amp;order=desc" class="icon">
+								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-up" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+									<path d="M18 14l-6 -6l-6 6h12"/>
+								</svg>
+							</a>
+							<a href="?sort=name&amp;order=asc">
+								Name
+							</a>
 							<div class="filter-container">
 								<svg id="search-icon" xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
 									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -244,8 +252,16 @@ def page(dir_path, url_path, site_root):
 								<input type="search" placeholder="Search" id="filter">
 							</div>
 						</th>
-						<th>Size</th>
-						<th class="hideable">Modified</th>
+						<th>
+							<a href="?sort=size&amp;order=asc">
+								Size
+							</a>
+						</th>
+						<th class="hideable">
+							<a href="?sort=time&amp;order=asc">
+								Modified
+							</a>
+						</th>
 						<th class="hideable"></th>
 					</tr>
 					</thead>
