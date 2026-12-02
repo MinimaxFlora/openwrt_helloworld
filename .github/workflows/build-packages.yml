@@ -161,7 +161,7 @@ jobs:
                 if [ -d "$f" ]; then
                   printf '<li><a href="%s/">%s/</a></li>\n' "$b" "$b"
                 else
-                  printf '<li><a href="%s">%s</a> (%s)</li>\n' "$b" "$b" "$(du -h "$f" | cut -f1)"
+                  printf '<li><a href="%s">%s</a> (%s)</li>\n' "$b" "$b" "$(du -h --apparent-size "$f" | cut -f1)"
                 fi
               done
               printf '</ul>\n</body></html>\n'
