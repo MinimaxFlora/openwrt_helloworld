@@ -1,4 +1,3 @@
-
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # Copyright (C) 2021 ImmortalWrt.org
@@ -6,13 +5,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=redsocks2
-PKG_VERSION:=0.73.3
+PKG_VERSION:=0.72
 PKG_RELEASE:=1
 
-PKG_SOURCE:=redsocks-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/kenzok8/redsocks/tar.gz/release-$(PKG_VERSION)?
-PKG_HASH:=b8c94178588b8841691599ff106e2ccfbccfc3430155538378864e53345b7f86
-PKG_BUILD_DIR:=$(BUILD_DIR)/redsocks-release-$(PKG_VERSION)
+PKG_SOURCE_PROTO:=git
+PKG_SOURCE_URL:=https://github.com/semigodking/redsocks.git
+PKG_SOURCE_DATE:=2026-09-10
+PKG_SOURCE_VERSION:=afca1de29e36005d7f90c7b003abd5b3efc20964
+PKG_MIRROR_HASH:=1eb2ccf4bb9a63d187000f00c25fae54379243925cbbf15294f373cae9a7c703
 
 PKG_MAINTAINER:=semigodking <semigodking@gmail.com>
 PKG_LICENSE:=Apache-2.0
@@ -27,7 +27,7 @@ define Package/redsocks2
   CATEGORY:=Network
   SUBMENU:=Web Servers/Proxies
   TITLE:=Redirect TCP connection to proxy server
-  URL:=https://github.com/kenzok8/redsocks
+  URL:=https://github.com/semigodking/redsocks
   DEPENDS:=+libevent2 +libopenssl
 endef
 
