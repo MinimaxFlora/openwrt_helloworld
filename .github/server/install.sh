@@ -73,7 +73,6 @@ echo "=== 3. publish public keys ==="
 install -d -m 755 -o caddy -g caddy "$ROOT"
 install -m 644 -o root -g root "$KEYS/opkg-signing-key.pub" "$ROOT/key-build.pub"
 install -m 644 -o root -g root "$KEYS/apk-signing-key.pub" "$ROOT/key-build.pem"
-install -m 644 -o root -g root "${HERE}/index.html" "$ROOT/index.html"
 
 echo "=== 4. signing scripts ==="
 install -d -m 755 /opt/sbin
