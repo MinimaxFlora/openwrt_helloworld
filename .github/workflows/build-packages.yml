@@ -1,9 +1,7 @@
-﻿name: Build Packages
+name: Build Packages
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: 0 16 * * *
 
 permissions:
   contents: write
@@ -24,14 +22,6 @@ jobs:
           - openwrt-25.12
 
     steps:
-      - name: Fetch deploy scripts
-        uses: actions/checkout@v4
-        with:
-          # only .github/ is needed here; the feed itself is cloned below so that
-          # the SDK workspace keeps the exact layout it expects
-          path: ci
-          sparse-checkout: .github
-
       - name: Free disk space
         uses: sbwml/actions@free-disk
 
@@ -58,48 +48,162 @@ jobs:
             echo "::error::build produced no output directory: $src"
             exit 1
           fi
-          pkg_count=$(find "$src" -maxdepth 1 -type f \( -name '*.ipk' -o -name '*.apk' \) | wc -l)
-          echo "built packages: $pkg_count"
+          count=$(find "$src" -maxdepth 1 -type f \( -name '*.ipk' -o -name '*.apk' \) | wc -l)
+          echo "built packages: $count"
           ls -lh "$src" | head -40
-          if [ "$pkg_count" -eq 0 ]; then
+          if [ "$count" -eq 0 ]; then
             echo "::error::no .ipk/.apk files were produced"
             exit 1
           fi
 
-      # 1) copy the freshly built packages to the feed server
-      # 2) rebuild + sign the repository index there (opkg: usign, apk: EC key)
-      - name: Upload packages to feed server
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST || '103.116.247.139' }}
-          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
-          VPS_USER: ${{ secrets.VPS_USER || 'root' }}
-          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          TAG: ${{ matrix.tag }}
-          ARCH: ${{ matrix.arch }}
-          SRC: bin/packages/${{ matrix.arch }}/packages_ci
-        run: bash ci/.github/scripts/deploy.sh upload
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkg__${{ matrix.tag }}__${{ matrix.arch }}
+          path: bin/packages/${{ matrix.arch }}/packages_ci
+          if-no-files-found: error
+          compression-level: 0
 
-      - name: Create metadata (ipk)
-        if: matrix.tag == 'openwrt-24.10'
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST || '103.116.247.139' }}
-          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
-          VPS_USER: ${{ secrets.VPS_USER || 'root' }}
-          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          TAG: ${{ matrix.tag }}
-          ARCH: ${{ matrix.arch }}
-        run: bash ci/.github/scripts/deploy.sh sign opkg
+  publish:
+    name: sign and publish to opkg branch
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout signing tools
+        uses: actions/checkout@v4
 
-      - name: Create metadata (apk)
-        if: matrix.tag == 'openwrt-25.12'
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: pkg__*
+
+      - name: Sign indexes and publish
         env:
-          VPS_HOST: ${{ secrets.VPS_HOST || '103.116.247.139' }}
-          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
-          VPS_USER: ${{ secrets.VPS_USER || 'root' }}
-          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          TAG: ${{ matrix.tag }}
-          ARCH: ${{ matrix.arch }}
-        run: bash ci/.github/scripts/deploy.sh sign apk
+          OPKG_PRIVATE_KEY: ${{ secrets.OPKG_PRIVATE_KEY }}
+          APK_PRIVATE_KEY: ${{ secrets.APK_PRIVATE_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          tools="$GITHUB_WORKSPACE/.github/tools"
+          chmod +x "$tools"/*
+          site="$GITHUB_WORKSPACE/site"
+          mkdir -p "$site"
+
+          if [ -z "${OPKG_PRIVATE_KEY:-}" ] || [ -z "${APK_PRIVATE_KEY:-}" ]; then
+            echo "::error::OPKG_PRIVATE_KEY / APK_PRIVATE_KEY secrets are missing"
+            exit 1
+          fi
+          printf '%s\n' "$OPKG_PRIVATE_KEY" > "$RUNNER_TEMP/opkg.sec"
+          printf '%s\n' "$APK_PRIVATE_KEY"  > "$RUNNER_TEMP/apk.pem"
+          chmod 600 "$RUNNER_TEMP/opkg.sec" "$RUNNER_TEMP/apk.pem"
+
+          for d in artifacts/pkg__*; do
+            name=${d##*/}
+            tag=${name#pkg__}; tag=${tag%%__*}
+            arch=${name##*__}
+            out="$site/$tag/$arch"
+            echo "::group::$tag/$arch"
+            mkdir -p "$out"
+            cp -a "$d"/. "$out"/
+
+            if [ "$tag" = "openwrt-24.10" ]; then
+              ( cd "$out"
+                MKHASH="$tools/mkhash" "$tools/ipkg-make-index.sh" . > Packages 2>/dev/null
+                gzip -9nc Packages > Packages.gz
+                "$tools/usign" -S -m Packages -s "$RUNNER_TEMP/opkg.sec" -x Packages.sig
+                echo "signed $(ls *.ipk | wc -l) ipk -> $(stat -c%s Packages.gz) B index"
+              )
+            else
+              ( cd "$out"
+                for f in *.apk; do
+                  "$tools/apk" adbsign --allow-untrusted --sign-key "$RUNNER_TEMP/apk.pem" "$f"
+                done
+                "$tools/apk" mkndx --allow-untrusted --sign-key "$RUNNER_TEMP/apk.pem" \
+                  -d "OpenWrt HelloWorld $tag $arch" -o packages.adb *.apk
+                {
+                  printf '{\n  "version": 2,\n  "architecture": "%s",\n  "packages": {\n' "$arch"
+                  "$tools/apk" adbdump packages.adb | awk '
+                    /^  - name: / { name = $3; next }
+                    name != "" && /^    version: / {
+                      printf "%s    \"%s\": \"%s\"", (n++ ? ",\n" : ""), name, $2
+                      name = ""
+                    }
+                    END { printf "\n" }
+                  '
+                  printf '  }\n}\n'
+                } > index.json
+                echo "signed $(ls *.apk | wc -l) apk -> $(stat -c%s packages.adb) B index"
+              )
+            fi
+            echo "::endgroup::"
+          done
+
+          # public keys + Pages files
+          cp "$GITHUB_WORKSPACE/.github/keys/key-build.pub" "$site/"
+          cp "$GITHUB_WORKSPACE/.github/keys/key-build.pem" "$site/"
+          printf 'opkg.tatalvpai.vip\n' > "$site/CNAME"
+          : > "$site/.nojekyll"
+
+          # plain listing pages (GitHub Pages has no directory browse)
+          write_index() {
+            local dir="$1" title="$2"
+            {
+              printf '<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8">'
+              printf '<title>%s</title></head><body>\n<h1>%s</h1>\n<ul>\n' "$title" "$title"
+              [ "$dir" != "$site" ] && printf '<li><a href="../">../</a></li>\n'
+              local f b
+              for f in "$dir"/*; do
+                [ -e "$f" ] || continue
+                b=$(basename "$f")
+                [ "$b" = index.html ] && continue
+                if [ -d "$f" ]; then
+                  printf '<li><a href="%s/">%s/</a></li>\n' "$b" "$b"
+                else
+                  printf '<li><a href="%s">%s</a> (%s)</li>\n' "$b" "$b" "$(du -h "$f" | cut -f1)"
+                fi
+              done
+              printf '</ul>\n</body></html>\n'
+            } > "$dir/index.html"
+          }
+
+          {
+            printf '<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8">'
+            printf '<title>OpenWrt HelloWorld 软件源</title></head><body>\n'
+            printf '<h1>OpenWrt HelloWorld 软件源</h1>\n<ul>\n'
+            printf '<li><a href="openwrt-24.10/">openwrt-24.10/</a> — opkg (.ipk)</li>\n'
+            printf '<li><a href="openwrt-25.12/">openwrt-25.12/</a> — apk (.apk)</li>\n'
+            printf '<li><a href="key-build.pub">key-build.pub</a> — usign 公钥</li>\n'
+            printf '<li><a href="key-build.pem">key-build.pem</a> — apk 公钥</li>\n'
+            printf '</ul>\n<pre>\n'
+            printf '24.10 (opkg)\n'
+            printf '  wget -O /tmp/key-build.pub https://opkg.tatalvpai.vip/key-build.pub\n'
+            printf '  opkg-key add /tmp/key-build.pub\n'
+            printf '  echo "src/gz helloworld https://opkg.tatalvpai.vip/openwrt-24.10/$(. /etc/openwrt_release ; echo $DISTRIB_ARCH)" >> /etc/opkg/customfeeds.conf\n'
+            printf '  opkg update\n\n'
+            printf '25.12 (apk)\n'
+            printf '  wget -O /etc/apk/keys/key-build.pem https://opkg.tatalvpai.vip/key-build.pem\n'
+            printf '  echo "https://opkg.tatalvpai.vip/openwrt-25.12/$(cat /etc/apk/arch)/packages.adb" >> /etc/apk/repositories.d/customfeeds.list\n'
+            printf '  apk update\n'
+            printf '</pre>\n</body></html>\n'
+          } > "$site/index.html"
+
+          for tag_dir in "$site"/openwrt-*; do
+            [ -d "$tag_dir" ] || continue
+            write_index "$tag_dir" "$(basename "$tag_dir")"
+            for arch_dir in "$tag_dir"/*; do
+              [ -d "$arch_dir" ] || continue
+              write_index "$arch_dir" "$(basename "$tag_dir")/$(basename "$arch_dir")"
+            done
+          done
+
+          # publish as a single fresh commit so the branch never accumulates history
+          cd "$site"
+          git init -q -b opkg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "feed: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" opkg
+          echo "published $(git ls-files | wc -l) files, $(du -sh . | cut -f1) total"
