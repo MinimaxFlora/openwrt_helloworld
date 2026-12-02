@@ -6,12 +6,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=simple-obfs
-PKG_VERSION:=0.0.13
+PKG_VERSION:=0.0.5
 PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/kenzok8/simple-obfs/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=38abe217648bd6a42efdbcf3818798e16e1da51c51891ec0acb72e1311d4fe2a
+PKG_SOURCE_PROTO:=git
+PKG_SOURCE_URL:=https://github.com/shadowsocks/simple-obfs.git
+PKG_SOURCE_DATE:=2019-08-17
+PKG_SOURCE_VERSION:=486bebd9208539058e57e23a12f23103016e09b4
+PKG_MIRROR_HASH:=bc97eba511b86a089ab4bcf0ac78d9e4a39c59046d5cde77b79a118245daa0ba
 
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
@@ -21,6 +23,8 @@ PKG_BUILD_DEPENDS:=libev
 PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
+PKG_USE_MIPS16:=0
+PKG_BUILD_FLAGS:=no-mips16
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -28,7 +32,7 @@ define Package/simple-obfs/template
   SECTION:=net
   CATEGORY:=Network
   TITLE:=A simple obfuscating tool
-  URL:=https://github.com/kenzok8/simple-obfs
+  URL:=https://github.com/shadowsocks/simple-obfs
   DEPENDS:=+libpthread +libev
 endef
 
