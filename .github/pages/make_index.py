@@ -84,56 +84,56 @@ EXTRA_CSS = """
 /* static-hosting extras: the list/grid switch is client side here */
 #listing.grid > table { display: none; }
 #listing:not(.grid) > .gridview { display: none; }
-/* usage instructions rendered in the footer of the root page */
-footer .wrapper { text-align: left; max-width: 900px; margin: 0 auto; }
-footer h2 { font-size: 20px; margin: 28px 0 10px; }
-footer ol { padding-left: 22px; margin: 0 0 8px; }
-footer li { margin: 12px 0; }
-footer pre { margin: 8px 0 0; padding: 12px 14px; background: #fff; border: 1px solid #e5e9ea; border-radius: 5px; overflow-x: auto; line-height: 1.5; }
-footer pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
-.footer-links { margin-top: 28px; }
+/* usage instructions block - same markup/css as opkg.cooluc.com */
+.readme { margin-left: 50px; margin-right: 50px; }
+.well { background-color: #e8eef4; border-radius: 8px; font-size: 85%; line-height: 1.45; overflow: auto; padding: 12px; max-width: 980px; }
+.code { font-family: 'Lucida Console', 'Ubuntu Mono', Courier, monospace; }
 @media (prefers-color-scheme: dark) {
-	footer pre { background: #101720; border-color: #222e3b; color: #ccc; }
+	.well { background-color: #090d11; }
 }
 """
 
-ROOT_FOOTER = """	<footer>
-		<div class="wrapper">
-			<h2>OpenWrt 25.12（apk）</h2>
-			<ol>
-				<li>导入 apk 公钥：
-					<pre><code>wget https://opkg.tatalvpai.vip/key-build.pem
-mv key-build.pem /etc/apk/keys</code></pre>
-				</li>
-				<li>添加 apk 软件源：
-					<pre><code>echo "https://opkg.tatalvpai.vip/openwrt-25.12/$(cat /etc/apk/arch)/packages.adb" &gt;&gt; /etc/apk/repositories.d/customfeeds.list</code></pre>
-				</li>
-				<li>更新软件源：
-					<pre><code>apk update</code></pre>
-				</li>
-				<li>现在可以在 LuCI 里搜索并安装软件包，首次安装完成后需要重启一次。</li>
-			</ol>
-			<h2>OpenWrt 24.10（opkg）</h2>
-			<ol>
-				<li>导入 opkg 公钥：
-					<pre><code>wget https://opkg.tatalvpai.vip/key-build.pub
-opkg-key add key-build.pub</code></pre>
-				</li>
-				<li>添加 opkg 软件源：
-					<pre><code>echo "src/gz openwrt_extras https://opkg.tatalvpai.vip/openwrt-24.10/$(. /etc/openwrt_release ; echo $DISTRIB_ARCH)" &gt;&gt; /etc/opkg/customfeeds.conf</code></pre>
-				</li>
-				<li>更新软件源：
-					<pre><code>opkg update</code></pre>
-				</li>
-				<li>现在可以在 LuCI 里搜索并安装软件包，首次安装完成后需要重启一次。</li>
-			</ol>
-			<p class="footer-links"><a href="https://github.com/MinimaxFlora/openwrt_helloworld">GitHub</a> · Served by GitHub Pages</p>
-		</div>
-	</footer>"""
+README_BLOCK = """			<div class="readme">
+				<br>
+				<h2>OpenWrt 25.12 额外软件包</h2>
+				<hr />
+				<br>1. 添加 apk 公钥：<br><br>
+				<div class="well code">
+					<font color="#dd4a68">wget</font> <font color="#e90">https://opkg.tatalvpai.vip/key-build.pem</font><br><br>
+					<font color="#dd4a68">mv</font> <font color="#690">key-build.pem</font> /etc/apk/keys
+				</div>
+				<br>2. 添加 apk 软件源：<br><br>
+				<div class="well code">
+					<font color="#dd4a68">echo</font> <font color="#690">"</font>https://opkg.tatalvpai.vip/openwrt-25.12/$(cat /etc/apk/arch)/packages.adb<font color="#690">"</font> <font color="#905">&gt;&gt;</font> <font color="#e90">/etc/apk/repositories.d/customfeeds.list</font>
+				</div>
+				<br>3. 更新 apk 软件源：<br><br>
+				<div class="well code">
+					<font color="#dd4a68">apk</font> update
+				</div>
+				<br>4. 现在可以在 LuCI 里搜索并安装软件包，首次安装完成后需要<font color="#dd4a68">重启</font>一次。<br><br><br>
 
-PLAIN_FOOTER = """	<footer>
-			Served by GitHub Pages
-		</footer>"""
+				<h2>OpenWrt 24.10 额外软件包</h2>
+				<hr />
+				<br>1. 添加 opkg 公钥：<br><br>
+				<div class="well code">
+					<font color="#dd4a68">wget</font> <font color="#e90">https://opkg.tatalvpai.vip/key-build.pub</font><br><br>
+					<font color="#dd4a68">opkg-key</font> <font color="#690">add</font> key-build.pub
+				</div>
+				<br>2. 添加 opkg 软件源：<br><br>
+				<div class="well code">
+					<font color="#dd4a68">echo</font> <font color="#690">"</font>src/gz openwrt_extras https://opkg.tatalvpai.vip/openwrt-24.10/$(. /etc/openwrt_release ; echo $DISTRIB_ARCH)<font color="#690">"</font> <font color="#905">&gt;&gt;</font> <font color="#e90">/etc/opkg/customfeeds.conf</font>
+				</div>
+				<br>3. 更新 opkg 软件源：<br><br>
+				<div class="well code">
+					<font color="#dd4a68">opkg</font> update
+				</div>
+				<br>4. 现在可以在 LuCI 里搜索并安装软件包，首次安装完成后需要<font color="#dd4a68">重启</font>一次。<br><br><br>
+			</div>"""
+
+FOOTER = """	<footer>
+		<a rel="noopener noreferrer" href="https://github.com/MinimaxFlora/openwrt_helloworld" target="_blank">GitHub</a> |
+		Served by GitHub Pages
+	</footer>"""
 
 
 def human_size(n):
@@ -160,7 +160,8 @@ def iso_time(path):
 def page(dir_path, url_path, site_root):
     entries = [
         n for n in sorted(os.listdir(dir_path), key=str.lower)
-        if not n.startswith(".") and n not in ("index.html", "CNAME")
+        if not n.startswith(".")
+        and n not in ("index.html", "CNAME", "favicon.ico")
     ]
     dirs = [n for n in entries if os.path.isdir(os.path.join(dir_path, n))]
     files = [n for n in entries if not os.path.isdir(os.path.join(dir_path, n))]
@@ -255,9 +256,6 @@ def page(dir_path, url_path, site_root):
 						<span class="meta-item">
 							<b>%(nfiles)d</b> file%(fileword)s
 						</span>
-						<span class="meta-item">
-							<b>%(total)s</b> total
-						</span>
 					</div>
 					<a id="layout-list" class="layout current">
 						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-list" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -323,6 +321,7 @@ def page(dir_path, url_path, site_root):
 %(grid)s
 				</div>
 			</div>
+				%(readme)s
 			</main>
 		</div>
 %(footer)s
@@ -334,7 +333,8 @@ def page(dir_path, url_path, site_root):
         "css": CSS,
         "extra": EXTRA_CSS,
         "crumbs": crumb_html,
-        "footer": ROOT_FOOTER if dir_path == site_root else PLAIN_FOOTER,
+        "footer": FOOTER,
+        "readme": README_BLOCK if dir_path == site_root else "",
         "ndirs": len(dirs),
         "dirword": "y" if len(dirs) == 1 else "ies",
         "nfiles": len(files),
