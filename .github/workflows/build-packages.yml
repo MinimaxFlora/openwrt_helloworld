@@ -143,6 +143,7 @@ jobs:
           # public keys + Pages files
           cp "$GITHUB_WORKSPACE/.github/keys/key-build.pub" "$site/"
           cp "$GITHUB_WORKSPACE/.github/keys/key-build.pem" "$site/"
+          cp "$GITHUB_WORKSPACE/.github/pages/favicon.ico" "$site/"
           printf 'opkg.tatalvpai.vip\n' > "$site/CNAME"
           : > "$site/.nojekyll"
 

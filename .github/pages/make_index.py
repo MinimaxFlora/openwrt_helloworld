@@ -84,7 +84,56 @@ EXTRA_CSS = """
 /* static-hosting extras: the list/grid switch is client side here */
 #listing.grid > table { display: none; }
 #listing:not(.grid) > .gridview { display: none; }
+/* usage instructions rendered in the footer of the root page */
+footer .wrapper { text-align: left; max-width: 900px; margin: 0 auto; }
+footer h2 { font-size: 20px; margin: 28px 0 10px; }
+footer ol { padding-left: 22px; margin: 0 0 8px; }
+footer li { margin: 12px 0; }
+footer pre { margin: 8px 0 0; padding: 12px 14px; background: #fff; border: 1px solid #e5e9ea; border-radius: 5px; overflow-x: auto; line-height: 1.5; }
+footer pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.footer-links { margin-top: 28px; }
+@media (prefers-color-scheme: dark) {
+	footer pre { background: #101720; border-color: #222e3b; color: #ccc; }
+}
 """
+
+ROOT_FOOTER = """	<footer>
+		<div class="wrapper">
+			<h2>OpenWrt 25.12（apk）</h2>
+			<ol>
+				<li>导入 apk 公钥：
+					<pre><code>wget https://opkg.tatalvpai.vip/key-build.pem
+mv key-build.pem /etc/apk/keys</code></pre>
+				</li>
+				<li>添加 apk 软件源：
+					<pre><code>echo "https://opkg.tatalvpai.vip/openwrt-25.12/$(cat /etc/apk/arch)/packages.adb" &gt;&gt; /etc/apk/repositories.d/customfeeds.list</code></pre>
+				</li>
+				<li>更新软件源：
+					<pre><code>apk update</code></pre>
+				</li>
+				<li>现在可以在 LuCI 里搜索并安装软件包，首次安装完成后需要重启一次。</li>
+			</ol>
+			<h2>OpenWrt 24.10（opkg）</h2>
+			<ol>
+				<li>导入 opkg 公钥：
+					<pre><code>wget https://opkg.tatalvpai.vip/key-build.pub
+opkg-key add key-build.pub</code></pre>
+				</li>
+				<li>添加 opkg 软件源：
+					<pre><code>echo "src/gz openwrt_extras https://opkg.tatalvpai.vip/openwrt-24.10/$(. /etc/openwrt_release ; echo $DISTRIB_ARCH)" &gt;&gt; /etc/opkg/customfeeds.conf</code></pre>
+				</li>
+				<li>更新软件源：
+					<pre><code>opkg update</code></pre>
+				</li>
+				<li>现在可以在 LuCI 里搜索并安装软件包，首次安装完成后需要重启一次。</li>
+			</ol>
+			<p class="footer-links"><a href="https://github.com/MinimaxFlora/openwrt_helloworld">GitHub</a> · Served by GitHub Pages</p>
+		</div>
+	</footer>"""
+
+PLAIN_FOOTER = """	<footer>
+			Served by GitHub Pages
+		</footer>"""
 
 
 def human_size(n):
@@ -178,12 +227,13 @@ def page(dir_path, url_path, site_root):
         )
 
     return """<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<title>%(title)s</title>
 		<meta charset="utf-8">
 		<meta name="color-scheme" content="light dark">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="icon" href="/favicon.ico" type="image/x-icon">
 <style>%(css)s%(extra)s</style>
 </head>
 <body>
@@ -275,9 +325,7 @@ def page(dir_path, url_path, site_root):
 			</div>
 			</main>
 		</div>
-		<footer>
-			Served by GitHub Pages
-		</footer>
+%(footer)s
 <script>%(js)s</script>
 	</body>
 </html>
@@ -286,6 +334,7 @@ def page(dir_path, url_path, site_root):
         "css": CSS,
         "extra": EXTRA_CSS,
         "crumbs": crumb_html,
+        "footer": ROOT_FOOTER if dir_path == site_root else PLAIN_FOOTER,
         "ndirs": len(dirs),
         "dirword": "y" if len(dirs) == 1 else "ies",
         "nfiles": len(files),
