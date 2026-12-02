@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Rebuild and sign the apk (OpenWrt 25.12) repository index for one architecture.
+#
+#   apk-sign <tag> <arch>
+#
+# Every .apk is re-signed with the feed key (CI builds use a throw-away build
+# key, and a package the client cannot verify would be rejected), then the
+# repository index is produced and signed:
+#   packages.adb  signed apk v3 index (what apk downloads)
+#   index.json    unsigned JSON mirror (same format as the reference feed)
+set -euo pipefail
+
+TAG="${1:?usage: apk-sign <tag> <arch>}"
+ARCH="${2:?usage: apk-sign <tag> <arch>}"
+ROOT="${OPKG_ROOT:-/var/www/opkg}"
+TOOLS="${OPKG_TOOLS:-/opt/tools}"
+KEY="${OPKG_KEY:-/opt/opkg-keys/apk-signing-key.pem}"
+DIR="${ROOT}/${TAG}/${ARCH}"
+
+if [[ ! -d "${DIR}" ]]; then
+  echo "apk-sign: no such directory: ${DIR}" >&2
+  exit 1
+fi
+if [[ ! -s "${KEY}" ]]; then
+  echo "apk-sign: signing key not found: ${KEY}" >&2
+  exit 1
+fi
+
+cd "${DIR}"
+shopt -s nullglob
+apks=( *.apk )
+if [[ ${#apks[@]} -eq 0 ]]; then
+  echo "apk-sign: no .apk files in ${DIR}" >&2
+  exit 1
+fi
+
+echo "apk-sign: signing ${#apks[@]} package(s) in ${DIR}"
+for f in "${apks[@]}"; do
+  "${TOOLS}/apk" adbsign --allow-untrusted --sign-key "${KEY}" "${f}"
+done
+
+echo "apk-sign: building index"
+"${TOOLS}/apk" mkndx --allow-untrusted --sign-key "${KEY}" \
+  -d "OpenWrt HelloWorld ${TAG} ${ARCH}" -o .packages.adb.new "${apks[@]}"
+mv -f .packages.adb.new packages.adb
+
+{
+  printf '{\n  "version": 2,\n  "architecture": "%s",\n  "packages": {\n' "${ARCH}"
+  "${TOOLS}/apk" adbdump packages.adb | awk '
+    /^  - name: / { name = $3; next }
+    name != "" && /^    version: / {
+      printf "%s    \"%s\": \"%s\"", (n++ ? ",\n" : ""), name, $2
+      name = ""
+    }
+    END { printf "\n" }
+  '
+  printf '  }\n}\n'
+} > .index.json.new
+mv -f .index.json.new index.json
+
+chmod 644 packages.adb index.json
+echo "apk-sign: ok -> packages.adb $(stat -c%s packages.adb) B, index.json $(stat -c%s index.json) B"

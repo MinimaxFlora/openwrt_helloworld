@@ -1,16 +1,16 @@
-name: Build Packages
+﻿name: Build Packages
 
 on:
   workflow_dispatch:
-#  schedule:
-#    - cron: 0 16 * * *
+  schedule:
+    - cron: 0 16 * * *
 
 permissions:
   contents: write
 
 jobs:
   build:
-    name: Build ${{ matrix.arch }}-${{ matrix.tag }}
+    name: ${{ matrix.tag }}-${{ matrix.arch }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -24,52 +24,82 @@ jobs:
           - openwrt-25.12
 
     steps:
+      - name: Fetch deploy scripts
+        uses: actions/checkout@v4
+        with:
+          # only .github/ is needed here; the feed itself is cloned below so that
+          # the SDK workspace keeps the exact layout it expects
+          path: ci
+          sparse-checkout: .github
+
       - name: Free disk space
         uses: sbwml/actions@free-disk
 
-      - name: Clone
+      - name: Clone feeds
         run: |
-          git clone https://github.com/MinimaxFlora/openwrt_helloworld helloworld
-          git clone https://github.com/sbwml/luci-app-mosdns mosdns
-          git clone https://github.com/sbwml/feeds_packages_lang_node-prebuilt node
-
-      - name: Compute ARCH
-        run: |
-          echo "EFFECTIVE_ARCH=${{ matrix.arch }}" >> $GITHUB_ENV
-          echo "ARCH=${{ matrix.arch }}-${{ matrix.tag }}" >> $GITHUB_ENV
+          git clone --depth=1 https://github.com/MinimaxFlora/openwrt_helloworld helloworld
+          git clone --depth=1 https://github.com/sbwml/luci-app-mosdns mosdns
+          git clone --depth=1 https://github.com/sbwml/feeds_packages_lang_node-prebuilt node
 
       - name: Build Packages
         uses: sbwml/openwrt-gh-action-sdk@helloworld
         env:
+          # SDK docker image tag, e.g. x86_64-openwrt-24.10 (selects the OpenWrt release)
+          ARCH: ${{ matrix.arch }}-${{ matrix.tag }}
           FEEDNAME: packages_ci
           PACKAGES: vmlinux-btf chinadns-ng dae daed dns2socks dns2socks-rust dns2tcp geoview hysteria ipt2socks lua-neturl luci-app-dae luci-app-daed luci-app-homeproxy luci-app-mosdns luci-app-momo luci-app-nikki luci-app-openclash luci-app-passwall luci-app-passwall2 luci-app-ssr-plus microsocks mosdns naiveproxy node pdnsd redsocks2 shadow-tls shadowsocks-libev shadowsocks-rust shadowsocksr-libev simple-obfs sing-box tcping trojan trojan-plus tuic-client v2ray-core v2ray-geodata v2ray-plugin xray-core xray-plugin
           NO_REFRESH_CHECK: true
           IGNORE_ERRORS: true
 
-      - name: Create compress files
-        continue-on-error: true
+      - name: Check build output
         run: |
-          tar -zcvf ${{ env.ARCH }}.tar.gz -C bin/packages/${{ env.EFFECTIVE_ARCH }}/ packages_ci
-          echo "latest_release=$(TZ='Asia/Shanghai' date +%Y-%m-%d)" >>$GITHUB_ENV
+          src="bin/packages/${{ matrix.arch }}/packages_ci"
+          if [ ! -d "$src" ]; then
+            echo "::error::build produced no output directory: $src"
+            exit 1
+          fi
+          pkg_count=$(find "$src" -maxdepth 1 -type f \( -name '*.ipk' -o -name '*.apk' \) | wc -l)
+          echo "built packages: $pkg_count"
+          ls -lh "$src" | head -40
+          if [ "$pkg_count" -eq 0 ]; then
+            echo "::error::no .ipk/.apk files were produced"
+            exit 1
+          fi
 
-      - name: Upload FTP
-        uses: MinimaxFlora/FTP-Deploy-Action@master
-        with:
-          server: ${{ secrets.ftp_address }}
-          username: ${{ secrets.ftp_username }}
-          password: ${{ secrets.ftp_password }}
-          server-dir: ${{ matrix.tag }}/${{ env.EFFECTIVE_ARCH }}/
-          local-dir: bin/packages/${{ env.EFFECTIVE_ARCH }}/packages_ci/
-          dangerous-clean-slate: true
+      # 1) copy the freshly built packages to the feed server
+      # 2) rebuild + sign the repository index there (opkg: usign, apk: EC key)
+      - name: Upload packages to feed server
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST || '103.116.247.139' }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_USER: ${{ secrets.VPS_USER || 'root' }}
+          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          TAG: ${{ matrix.tag }}
+          ARCH: ${{ matrix.arch }}
+          SRC: bin/packages/${{ matrix.arch }}/packages_ci
+        run: bash ci/.github/scripts/deploy.sh upload
 
       - name: Create metadata (ipk)
-        if: ${{ env.SKIP_BUILD == '0' && matrix.tag == 'openwrt-24.10' }}
-        run: |
-          sshpass -p ${{ secrets.server_password }} ssh -o StrictHostKeyChecking=no root@${{ secrets.ftp_address }} >/dev/null 2>&1
-          sshpass -p ${{ secrets.server_password }} ssh root@${{ secrets.ftp_address }} "/opt/sbin/opkg-sign ${{ matrix.tag }} ${{ env.EFFECTIVE_ARCH }}"
+        if: matrix.tag == 'openwrt-24.10'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST || '103.116.247.139' }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_USER: ${{ secrets.VPS_USER || 'root' }}
+          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          TAG: ${{ matrix.tag }}
+          ARCH: ${{ matrix.arch }}
+        run: bash ci/.github/scripts/deploy.sh sign opkg
 
       - name: Create metadata (apk)
-        if: ${{ env.SKIP_BUILD == '0' && matrix.tag == 'openwrt-25.12' }}
-        run: |
-          sshpass -p ${{ secrets.server_password }} ssh -o StrictHostKeyChecking=no root@${{ secrets.ftp_address }} >/dev/null 2>&1
-          sshpass -p ${{ secrets.server_password }} ssh root@${{ secrets.ftp_address }} "/opt/sbin/apk-sign ${{ matrix.tag }} ${{ env.EFFECTIVE_ARCH }}"
+        if: matrix.tag == 'openwrt-25.12'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST || '103.116.247.139' }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_USER: ${{ secrets.VPS_USER || 'root' }}
+          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          TAG: ${{ matrix.tag }}
+          ARCH: ${{ matrix.arch }}
+        run: bash ci/.github/scripts/deploy.sh sign apk
