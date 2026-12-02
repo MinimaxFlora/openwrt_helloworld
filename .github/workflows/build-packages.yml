@@ -146,57 +146,9 @@ jobs:
           printf 'opkg.tatalvpai.vip\n' > "$site/CNAME"
           : > "$site/.nojekyll"
 
-          # plain listing pages (GitHub Pages has no directory browse)
-          write_index() {
-            local dir="$1" title="$2"
-            {
-              printf '<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8">'
-              printf '<title>%s</title></head><body>\n<h1>%s</h1>\n<ul>\n' "$title" "$title"
-              [ "$dir" != "$site" ] && printf '<li><a href="../">../</a></li>\n'
-              local f b
-              for f in "$dir"/*; do
-                [ -e "$f" ] || continue
-                b=$(basename "$f")
-                [ "$b" = index.html ] && continue
-                if [ -d "$f" ]; then
-                  printf '<li><a href="%s/">%s/</a></li>\n' "$b" "$b"
-                else
-                  printf '<li><a href="%s">%s</a> (%s)</li>\n' "$b" "$b" "$(du -h --apparent-size "$f" | cut -f1)"
-                fi
-              done
-              printf '</ul>\n</body></html>\n'
-            } > "$dir/index.html"
-          }
+          # Caddy-style directory listings (GitHub Pages has no browse)
+          python3 "$GITHUB_WORKSPACE/.github/pages/make_index.py" "$site"
 
-          {
-            printf '<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8">'
-            printf '<title>OpenWrt HelloWorld 软件源</title></head><body>\n'
-            printf '<h1>OpenWrt HelloWorld 软件源</h1>\n<ul>\n'
-            printf '<li><a href="openwrt-24.10/">openwrt-24.10/</a> — opkg (.ipk)</li>\n'
-            printf '<li><a href="openwrt-25.12/">openwrt-25.12/</a> — apk (.apk)</li>\n'
-            printf '<li><a href="key-build.pub">key-build.pub</a> — usign 公钥</li>\n'
-            printf '<li><a href="key-build.pem">key-build.pem</a> — apk 公钥</li>\n'
-            printf '</ul>\n<pre>\n'
-            printf '24.10 (opkg)\n'
-            printf '  wget -O /tmp/key-build.pub https://opkg.tatalvpai.vip/key-build.pub\n'
-            printf '  opkg-key add /tmp/key-build.pub\n'
-            printf '  echo "src/gz helloworld https://opkg.tatalvpai.vip/openwrt-24.10/$(. /etc/openwrt_release ; echo $DISTRIB_ARCH)" >> /etc/opkg/customfeeds.conf\n'
-            printf '  opkg update\n\n'
-            printf '25.12 (apk)\n'
-            printf '  wget -O /etc/apk/keys/key-build.pem https://opkg.tatalvpai.vip/key-build.pem\n'
-            printf '  echo "https://opkg.tatalvpai.vip/openwrt-25.12/$(cat /etc/apk/arch)/packages.adb" >> /etc/apk/repositories.d/customfeeds.list\n'
-            printf '  apk update\n'
-            printf '</pre>\n</body></html>\n'
-          } > "$site/index.html"
-
-          for tag_dir in "$site"/openwrt-*; do
-            [ -d "$tag_dir" ] || continue
-            write_index "$tag_dir" "$(basename "$tag_dir")"
-            for arch_dir in "$tag_dir"/*; do
-              [ -d "$arch_dir" ] || continue
-              write_index "$arch_dir" "$(basename "$tag_dir")/$(basename "$arch_dir")"
-            done
-          done
 
           # publish as a single fresh commit so the branch never accumulates history
           cd "$site"

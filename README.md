@@ -116,6 +116,6 @@ opkg 分支
 - Pages 源：分支 `opkg`，目录 `/`；
 - 自定义域名：`opkg.tatalvpai.vip`（`opkg` 分支里的 `CNAME`）；
 - DNS：Cloudflare 上 `opkg` 记录为 `CNAME → minimaxflora.github.io`，**必须关闭代理（灰云）**，否则 GitHub 无法签发证书；
-- GitHub Pages 没有目录浏览，所以发布时会为根目录和每个 `版本/架构` 目录生成一个朴素的 `index.html` 列表页。
+- GitHub Pages 没有目录浏览，所以发布时会用 `.github/pages/make_index.py` 为根目录和每个 `版本/架构` 目录生成 `index.html`；样式照抄 Caddy 文件服务器的 `browse.html`（`browse.css` / `browse.js` 取自 caddy 源码，Apache-2.0），只是把排序/分页这些需要服务端渲染的部分换成浏览器端的列表/网格切换和搜索。
 
 > 注意：GitHub Pages 站点建议不超过 1 GB，本项目 6 个组合的二进制合计约 1 GB 左右，接近上限；如果超限，可以删减矩阵或改回自有服务器托管。
