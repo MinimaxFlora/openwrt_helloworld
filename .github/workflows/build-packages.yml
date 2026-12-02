@@ -1,0 +1,75 @@
+name: Build Packages
+
+on:
+  workflow_dispatch:
+#  schedule:
+#    - cron: 0 16 * * *
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}-${{ matrix.tag }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - aarch64_cortex-a53
+          - aarch64_generic
+          - x86_64
+        tag:
+          - openwrt-24.10
+          - openwrt-25.12
+
+    steps:
+      - name: Free disk space
+        uses: sbwml/actions@free-disk
+
+      - name: Clone
+        run: |
+          git clone https://github.com/MinimaxFlora/openwrt_helloworld helloworld
+          git clone https://github.com/sbwml/luci-app-mosdns mosdns
+          git clone https://github.com/sbwml/feeds_packages_lang_node-prebuilt node
+
+      - name: Compute ARCH
+        run: |
+          echo "EFFECTIVE_ARCH=${{ matrix.arch }}" >> $GITHUB_ENV
+          echo "ARCH=${{ matrix.arch }}-${{ matrix.tag }}" >> $GITHUB_ENV
+
+      - name: Build Packages
+        uses: sbwml/openwrt-gh-action-sdk@helloworld
+        env:
+          FEEDNAME: packages_ci
+          PACKAGES: vmlinux-btf chinadns-ng dae daed dns2socks dns2socks-rust dns2tcp geoview hysteria ipt2socks lua-neturl luci-app-dae luci-app-daed luci-app-homeproxy luci-app-mosdns luci-app-nikki luci-app-openclash luci-app-passwall luci-app-passwall2 luci-app-ssr-plus microsocks mosdns naiveproxy node pdnsd redsocks2 shadow-tls shadowsocks-libev shadowsocks-rust shadowsocksr-libev simple-obfs sing-box tcping trojan trojan-plus tuic-client v2ray-core v2ray-geodata v2ray-plugin xray-core xray-plugin
+          NO_REFRESH_CHECK: true
+          IGNORE_ERRORS: true
+
+      - name: Create compress files
+        continue-on-error: true
+        run: |
+          tar -zcvf ${{ env.ARCH }}.tar.gz -C bin/packages/${{ env.EFFECTIVE_ARCH }}/ packages_ci
+          echo "latest_release=$(TZ='Asia/Shanghai' date +%Y-%m-%d)" >>$GITHUB_ENV
+
+      - name: Upload FTP
+        uses: MinimaxFlora/FTP-Deploy-Action@master
+        with:
+          server: ${{ secrets.ftp_address }}
+          username: ${{ secrets.ftp_username }}
+          password: ${{ secrets.ftp_password }}
+          server-dir: ${{ matrix.tag }}/${{ env.EFFECTIVE_ARCH }}/
+          local-dir: bin/packages/${{ env.EFFECTIVE_ARCH }}/packages_ci/
+          dangerous-clean-slate: true
+
+      - name: Create metadata (ipk)
+        if: ${{ env.SKIP_BUILD == '0' && matrix.tag == 'openwrt-24.10' }}
+        run: |
+          sshpass -p ${{ secrets.server_password }} ssh -o StrictHostKeyChecking=no root@${{ secrets.ftp_address }} >/dev/null 2>&1
+          sshpass -p ${{ secrets.server_password }} ssh root@${{ secrets.ftp_address }} "/opt/sbin/opkg-sign ${{ matrix.tag }} ${{ env.EFFECTIVE_ARCH }}"
+
+      - name: Create metadata (apk)
+        if: ${{ env.SKIP_BUILD == '0' && matrix.tag == 'openwrt-25.12' }}
+        run: |
+          sshpass -p ${{ secrets.server_password }} ssh -o StrictHostKeyChecking=no root@${{ secrets.ftp_address }} >/dev/null 2>&1
+          sshpass -p ${{ secrets.server_password }} ssh root@${{ secrets.ftp_address }} "/opt/sbin/apk-sign ${{ matrix.tag }} ${{ env.EFFECTIVE_ARCH }}"
