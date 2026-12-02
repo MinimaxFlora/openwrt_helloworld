@@ -1,35 +1,7 @@
 <div align="center">
 
-  <!-- GitHub 个人统计卡片 (自动适配暗黑/明亮主题) -->
-  <p>
-    <img src="https://github-readme-stats.vercel.app/api?username=MinimaxFlora&show_icons=true&theme=tokyonight&hide_border=true&cache_seconds=86400#gh-dark-mode-only" alt="MinimaxFlora GitHub Stats" height="165" />
-    <img src="https://github-readme-stats.vercel.app/api?username=MinimaxFlora&show_icons=true&theme=default&hide_border=true&cache_seconds=86400#gh-light-mode-only" alt="MinimaxFlora GitHub Stats" height="165" />
-    <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=MinimaxFlora&layout=compact&theme=tokyonight&hide_border=true&cache_seconds=86400#gh-dark-mode-only" alt="Top Languages" height="165" />
-    <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=MinimaxFlora&layout=compact&theme=default&hide_border=true&cache_seconds=86400#gh-light-mode-only" alt="Top Languages" height="165" />
-  </p>
-
   <h1>🚀 OpenWrt HelloWorld</h1>
   <p><b>专为 OpenWrt / ImmortalWrt 打造的纯净、高频同步插件集合仓库</b></p>
-
-  <!-- 仓库状态徽章 (Flat-Square 现代扁平风格) -->
-  <p>
-    <a href="https://github.com/MinimaxFlora/openwrt_helloworld/stargazers">
-      <img src="https://img.shields.io/github/stars/MinimaxFlora/openwrt_helloworld?style=flat-square&color=f59e0b&logo=github" alt="Stars" />
-    </a>
-    <a href="https://github.com/MinimaxFlora/openwrt_helloworld/network/members">
-      <img src="https://img.shields.io/github/forks/MinimaxFlora/openwrt_helloworld?style=flat-square&color=f97316&logo=git" alt="Forks" />
-    </a>
-    <a href="https://github.com/MinimaxFlora/openwrt_helloworld/issues">
-      <img src="https://img.shields.io/github/issues/MinimaxFlora/openwrt_helloworld?style=flat-square&color=10b981" alt="Issues" />
-    </a>
-    <a href="https://github.com/MinimaxFlora/openwrt_helloworld/commits">
-      <img src="https://img.shields.io/github/last-commit/MinimaxFlora/openwrt_helloworld?style=flat-square&color=3b82f6" alt="Last Commit" />
-    </a>
-    <img src="https://img.shields.io/github/languages/code-size/MinimaxFlora/openwrt_helloworld?style=flat-square&color=8b5cf6" alt="Code Size" />
-    <a href="https://github.com/MinimaxFlora/openwrt_helloworld/blob/main/LICENSE">
-      <img src="https://img.shields.io/github/license/MinimaxFlora/openwrt_helloworld?style=flat-square&color=ec4899" alt="License" />
-    </a>
-  </p>
 
 </div>
 
@@ -54,12 +26,12 @@
 
 ### 🛠️ 使用方法
 
-在你的 OpenWrt 源码根目录下，将本仓库添加到 `feeds.conf.default` 中：
+```shell
+# 移除 openwrt feeds 自带的核心包
+rm -rf feeds/packages/net/{xray-core,v2ray-core,v2ray-geodata,sing-box}
+git clone https://github.com/MinimaxFlora/openwrt_helloworld package/helloworld
 
-```bash
-# 添加 helloworld 源
-echo "src-git helloworld [https://github.com/MinimaxFlora/openwrt_helloworld.git](https://github.com/MinimaxFlora/openwrt_helloworld.git)" >> feeds.conf.default
-
-# 更新并安装 feeds
-./scripts/feeds update -a
-./scripts/feeds install -a
+# 更新 golang 1.27 版本
+rm -rf feeds/packages/lang/golang
+git clone https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
+```
