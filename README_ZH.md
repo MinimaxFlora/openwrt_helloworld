@@ -73,7 +73,7 @@ eBPF 透明代理内核（`dae`、`honk`）、围绕它们构建的 LuCI 前端�
 `chinadns-ng` · `dns2socks` · `dns2socks-rust` · `dns2tcp` · `ipt2socks` · `redsocks2` · `microsocks` ·
 `tcping` · `geoview` · `v2ray-geoip` · `v2ray-geosite` ·
 `3proxy` 及其 `3proxy-lib-{pam,pcre,ssl,strings,traffic,transparent}` 插件与
-`3proxy-mod-{ftppr,mycrypt,pop3p,proxy,smtpp,socks,tcppm,tlspr,udppm}` 模块 · `lua-neturl` · `gn`
+`3proxy-mod-{ftppr,mycrypt,pop3p,proxy,smtpp,socks,tcppm,tlspr,udppm}` 模块 · `lua-neturl`
 
 ## 安装
 

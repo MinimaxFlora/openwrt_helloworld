@@ -77,7 +77,7 @@ straight from each app's `.po` files by `luci.mk`.
 `chinadns-ng` · `dns2socks` · `dns2socks-rust` · `dns2tcp` · `ipt2socks` · `redsocks2` · `microsocks` ·
 `tcping` · `geoview` · `v2ray-geoip` · `v2ray-geosite` ·
 `3proxy` with its `3proxy-lib-{pam,pcre,ssl,strings,traffic,transparent}` plugins and
-`3proxy-mod-{ftppr,mycrypt,pop3p,proxy,smtpp,socks,tcppm,tlspr,udppm}` modules · `lua-neturl` · `gn`
+`3proxy-mod-{ftppr,mycrypt,pop3p,proxy,smtpp,socks,tcppm,tlspr,udppm}` modules · `lua-neturl`
 
 ## Install
 
