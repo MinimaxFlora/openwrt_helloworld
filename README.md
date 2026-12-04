@@ -2,7 +2,7 @@
 
 # OpenWrt HelloWorld
 
-**Seventy packages. Six SDK targets. One signed feed — rebuilt from source, not uploaded by hand.**
+**80+ packages. Six SDK targets. One signed feed — rebuilt from source, not uploaded by hand.**
 
 [![Build Packages](https://github.com/MinimaxFlora/openwrt_helloworld/actions/workflows/build-packages.yml/badge.svg?branch=master)](https://github.com/MinimaxFlora/openwrt_helloworld/actions/workflows/build-packages.yml)
 ![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10%20%7C%2025.12-00A0E9?style=flat-square)
@@ -25,7 +25,8 @@ There is no hand-built binary anywhere in this feed. Every `.ipk` and `.apk` bel
 workflow in this repository, compiled inside the official OpenWrt SDK container for the exact libc, kernel and
 package-manager generation it targets, then signed on the runner and published over HTTPS.
 
-- **70 packages**, addressing 3 architectures × 2 OpenWrt releases.
+- **80+ packages per target** — the 70 components catalogued below plus the LuCI translation packages
+  generated for every language a panel ships — across 3 architectures × 2 OpenWrt releases.
 - **Reproducible by construction** — the workflow is the only build system; read it, fork it, re-run it.
 - **Signed indexes** — `usign` for 24.10, `apk` adb signing for 25.12. No `--allow-untrusted` on your router.
 
@@ -60,6 +61,9 @@ package-manager generation it targets, then signed on the runner and published o
 | `luci-app-passwall` · `luci-app-passwall2` | PassWall 1 / 2 |
 | `luci-app-ssr-plus` | SSR Plus+ |
 | `luci-app-fchomo` | FullCombo Shark! — flexible Mihomo customisation |
+
+Every panel also publishes its `luci-i18n-*` translation packages (`zh-cn`, `zh-tw`, `ru`, `fa`, …), built
+straight from each app's `.po` files by `luci.mk`.
 
 ### Shadowsocks family
 
