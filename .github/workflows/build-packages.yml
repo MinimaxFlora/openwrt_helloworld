@@ -247,7 +247,24 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}-${{ matrix.tag }}
           FEEDNAME: packages_ci
-          PACKAGES: chinadns-ng dae dns2socks geoview honk hysteria ipt2socks luci-app-daeuniverse luci-app-homeproxy luci-app-momo luci-app-nikki luci-app-openclash luci-app-passwall luci-app-passwall2 microsocks mihomo-meta momo naiveproxy nikki shadow-tls shadowsocks-rust shadowsocksr-libev simple-obfs sing-box tcping v2ray-geodata v2ray-plugin xray-core xray-plugin
+          # 顺序有意义：entrypoint 在某个包硬失败时会 break 掉剩下的包，
+          # 所以把必须产出的（dae/honk/LuCI 全家桶/主流内核）排在前面，
+          # 可选组件（3proxy 插件、gn、lua-neturl）排在最后。
+          PACKAGES: >-
+            dae honk luci-app-daeuniverse
+            mihomo nikki luci-app-nikki momo luci-app-momo
+            luci-app-homeproxy luci-app-openclash luci-app-passwall luci-app-passwall2 luci-app-ssr-plus luci-app-fchomo
+            sing-box sing-box-tiny
+            xray-core xray-plugin v2ray-plugin v2ray-geoip v2ray-geosite
+            hysteria naiveproxy tuic-client shadow-tls
+            shadowsocks-rust-sslocal shadowsocks-rust-ssmanager shadowsocks-rust-ssserver shadowsocks-rust-ssurl shadowsocks-rust-ssservice
+            shadowsocks-libev-config shadowsocks-libev-ss-rules shadowsocks-libev-ss-local shadowsocks-libev-ss-redir shadowsocks-libev-ss-tunnel shadowsocks-libev-ss-server
+            shadowsocksr-libev-ssr-check shadowsocksr-libev-ssr-local shadowsocksr-libev-ssr-nat shadowsocksr-libev-ssr-redir shadowsocksr-libev-ssr-server
+            simple-obfs-client simple-obfs-server
+            chinadns-ng dns2socks dns2socks-rust dns2tcp ipt2socks redsocks2 microsocks tcping geoview
+            3proxy 3proxy-lib-pam 3proxy-lib-pcre 3proxy-lib-ssl 3proxy-lib-strings 3proxy-lib-traffic 3proxy-lib-transparent
+            3proxy-mod-ftppr 3proxy-mod-mycrypt 3proxy-mod-pop3p 3proxy-mod-proxy 3proxy-mod-smtpp 3proxy-mod-socks 3proxy-mod-tcppm 3proxy-mod-tlspr 3proxy-mod-udppm
+            gn lua-neturl
           NO_REFRESH_CHECK: true
           IGNORE_ERRORS: true
 
