@@ -2,13 +2,181 @@ name: Build Packages
 
 on:
   workflow_dispatch:
+    inputs:
+      zig_version:
+        description: 'zig version used to cross-build honk-core (bump if cargo-zigbuild rejects it)'
+        required: false
+        default: '0.17.1'
 
 permissions:
   contents: write
 
+env:
+  # honk/honk_toolchain.sh pins this through honk's .github/ci/pins.env.
+  BPF_LINKER_VERSION: 0.11.0
+  ZIG_VERSION: ${{ inputs.zig_version || '0.17.1' }}
+
 jobs:
+  # ---------------------------------------------------------------------------
+  # dae / honk 的二进制包没有源码编译能力:
+  #   dae  -> 需要 host 上的 go + clang + llvm-strip + git + 网络
+  #   honk -> 需要 host 上的 cargo + rustup(nightly) + zig + cargo-zigbuild + bpf-linker
+  # openwrt SDK 容器里这些都没有(它只装 OpenWrt 自己的 host 工具链),
+  # 所以必须先在 runner 上把 files/dae.bin、files/honk-core.bin 编出来,
+  # 再让 SDK 只做"打包"这一步。
+  # ---------------------------------------------------------------------------
+  cores:
+    name: cores-${{ matrix.core_arch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        # x86_64 与 aarch64_generic 共用同一个 arm64 静态二进制,
+        # 所以 aarch64_cortex-a53 也复用这一份。
+        core_arch:
+          - x86_64
+          - aarch64_generic
+
+    steps:
+      - name: Free disk space
+        uses: sbwml/actions@free-disk
+
+      - name: Clone feed
+        run: git clone --depth=1 https://github.com/MinimaxFlora/openwrt_helloworld helloworld
+
+      - name: Reuse cargo/go download caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/go/pkg/mod
+          key: cores-${{ matrix.core_arch }}-${{ hashFiles('helloworld/dae/Makefile', 'helloworld/honk/Makefile') }}
+          restore-keys: |
+            cores-${{ matrix.core_arch }}-
+
+      - name: Install host build tools
+        run: |
+          set -euo pipefail
+          # clang + llvm-strip: dae 的 bpf2go 与 honk 的 bindgen
+          # libclang-dev: bindgen 运行时需要
+          # cmake/zstd: cargo-zigbuild 依赖链与本仓库的 bpf-linker 解压
+          # runner 镜像自带 Chrome / Microsoft 源，偶尔 Hash Sum mismatch 直接打断 apt update，
+          # 这里先摘掉（本任务不从这两个源装任何东西）。
+          sudo grep -lE 'dl\.google\.com|packages\.microsoft\.com' /etc/apt/sources.list.d/* 2>/dev/null | xargs -r sudo rm -f || true
+          sudo apt-get -o Acquire::Retries=5 update
+          sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+            clang llvm libclang-dev cmake ninja-build zstd file
+
+      # Go 1.27+ （dae 的 go.mod 要求 >= 1.27.4，GOTOOLCHAIN=auto 会自动补齐）
+      - name: Set up Go (dae)
+        uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+
+      # zig 只是给 honk 做 musl 交叉编译链接用的
+      - name: Install zig (honk musl cross linker)
+        env:
+          ZIG_VERSION: ${{ env.ZIG_VERSION }}
+        run: |
+          set -euo pipefail
+          ZIG_VERSION="${ZIG_VERSION:-0.17.1}"
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/zig.tar.xz" \
+            "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
+          sudo rm -rf "/opt/zig-${ZIG_VERSION}"
+          sudo mkdir -p "/opt/zig-${ZIG_VERSION}"
+          sudo tar -C "/opt/zig-${ZIG_VERSION}" --strip-components=1 -xJf "$RUNNER_TEMP/zig.tar.xz"
+          sudo ln -sf "/opt/zig-${ZIG_VERSION}/zig" /usr/local/bin/zig
+          zig version
+
+      # honk: 稳定版工具链编 honk-core，nightly 编 crates/honk-ebpf
+      - name: Install Rust toolchains (stable + nightly)
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable  --profile minimal --component rust-src,llvm-tools
+          rustup toolchain install nightly --profile minimal --component rust-src,llvm-tools
+          rustup default stable
+          cargo --version
+          rustc --version
+          rustup toolchain list
+
+      # honk 的 rust-toolchain.toml 会固定具体版本（如 1.100.0 / nightly-YYYY-MM-DD），
+      # rustup 的"按需自动安装"已被标记为 deprecated，这里显式装好。
+      - name: Install honk's pinned Rust channels
+        run: |
+          set -euo pipefail
+          url=$(sed -n 's/^HONK_SRC_URL:=//p' helloworld/honk/Makefile | sed -n '1p')
+          rev=$(sed -n 's/^HONK_SRC_VERSION:=//p' helloworld/honk/Makefile | sed -n '1p')
+          repo=${url#https://github.com/}; repo=${repo%.git}
+          raw="https://raw.githubusercontent.com/$repo/$rev"
+          channel() {
+            curl -fsSL --retry 3 "$raw/$1" \
+              | sed -n 's/^channel[[:space:]]*=[[:space:]]*"\(.*\)"/\1/p' | sed -n '1p'
+          }
+          for toolchain in "$(channel rust-toolchain.toml)" "$(channel crates/honk-ebpf/rust-toolchain.toml)"; do
+            [ -n "$toolchain" ] || continue
+            echo "==> rustup toolchain install $toolchain"
+            rustup toolchain install "$toolchain" --profile minimal --component rust-src,llvm-tools
+          done
+
+      - name: Install bpf-linker and cargo-zigbuild
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/bpf-linker.tar.zst" \
+            "https://github.com/aya-rs/bpf-linker/releases/download/v${BPF_LINKER_VERSION}/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
+          zstd -dc "$RUNNER_TEMP/bpf-linker.tar.zst" | tar -xf - -C "$HOME/.cargo/bin"
+          bpf-linker --version
+          cargo install --locked cargo-zigbuild
+          cargo-zigbuild --version
+
+      - name: Build dae core
+        env:
+          CORE_ARCH: ${{ matrix.core_arch }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          ./helloworld/dae/build_dae_core.sh "$CORE_ARCH" "$PWD/out/dae.bin"
+
+      - name: Build honk core
+        env:
+          CORE_ARCH: ${{ matrix.core_arch }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          ./helloworld/honk/build_honk_core.sh "$CORE_ARCH" "$PWD/out/honk-core.bin"
+
+      - name: Verify cores
+        env:
+          CORE_ARCH: ${{ matrix.core_arch }}
+        run: |
+          set -euo pipefail
+          case "$CORE_ARCH" in
+            x86_64) expect=x86-64 ;;
+            *) expect='ARM aarch64' ;;
+          esac
+          for f in out/dae.bin out/honk-core.bin; do
+            desc=$(file -b "$f")
+            echo "$f -> $desc"
+            grep -q ELF <<<"$desc" || { echo "::error::$f is not an ELF"; exit 1; }
+            grep -q "$expect" <<<"$desc" || { echo "::error::$f arch mismatch (want $expect)"; exit 1; }
+            grep -Eq 'statically linked|static-pie linked' <<<"$desc" \
+              || { echo "::error::$f is not static"; exit 1; }
+            ls -lh "$f"
+          done
+
+      - name: Upload cores
+        uses: actions/upload-artifact@v7
+        with:
+          name: cores__${{ matrix.core_arch }}
+          path: out
+          if-no-files-found: error
+          compression-level: 0
+
   build:
     name: ${{ matrix.tag }}-${{ matrix.arch }}
+    needs: cores
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -28,8 +196,51 @@ jobs:
       - name: Clone feeds
         run: |
           git clone --depth=1 https://github.com/MinimaxFlora/openwrt_helloworld helloworld
-          git clone --depth=1 https://github.com/sbwml/luci-app-mosdns mosdns
           git clone --depth=1 https://github.com/sbwml/feeds_packages_lang_node-prebuilt node
+
+      - name: Download prebuilt cores
+        uses: actions/download-artifact@v8
+        with:
+          pattern: cores__*
+          path: cores
+
+      - name: Install cores into the feed
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          case "$ARCH" in
+            x86_64)   core_arch=x86_64;           expect=x86-64 ;;
+            aarch64_*) core_arch=aarch64_generic; expect='ARM aarch64' ;;
+            *) echo "::error::no prebuilt core for $ARCH"; exit 1 ;;
+          esac
+          src="cores/cores__${core_arch}"
+          # download-artifact 会把每个 artifact 放在同名子目录里；万一布局变了也兜住
+          [ -f "$src/dae.bin" ] || src=$(dirname "$(find cores -type f -name dae.bin | sed -n '1p')")
+          [ -f "$src/dae.bin" ] && [ -f "$src/honk-core.bin" ] \
+            || { echo "::error::core artifacts are missing for $ARCH"; exit 1; }
+
+          install -D -m 0755 "$src/dae.bin"       helloworld/dae/files/dae.bin
+          install -D -m 0755 "$src/honk-core.bin" helloworld/honk/files/honk-core.bin
+          # dae/honk 的 Makefile 在 files/*.bin 存在时直接用它，不再调用编译器
+          for f in helloworld/dae/files/dae.bin helloworld/honk/files/honk-core.bin; do
+            desc=$(file -b "$f")
+            echo "$f -> $desc"
+            grep -q "$expect" <<<"$desc" || { echo "::error::$f arch mismatch (want $expect)"; exit 1; }
+          done
+
+      - name: Make the BTF choice resolvable in the SDK
+        run: |
+          set -euo pipefail
+          # SDK 里没有内核源码，CONFIG_KERNEL_DEBUG_INFO_BTF 永远不满足，
+          # 于是 BTF 选项会落到 vmlinux-btf 这个本仓库并不提供的包上，
+          # dae/honk 就会因为依赖不满足被直接跳过（不产出 ipk）。
+          # 这里把"用内核自带 BTF"设为默认项，让 ipk 能编出来；
+          # 真正缺 BTF 的固件请在 menuconfig 里自己勾 vmlinux-btf 那一项。
+          sed -i 's/^[[:space:]]*depends on KERNEL_DEBUG_INFO_BTF[[:space:]]*$/		default y/' \
+            helloworld/dae/Makefile helloworld/honk/Makefile
+          grep -n -A2 'config DAE_USE_KERNEL_BTF'  helloworld/dae/Makefile
+          grep -n -A2 'config HONK_USE_KERNEL_BTF' helloworld/honk/Makefile
 
       - name: Build Packages
         uses: sbwml/openwrt-gh-action-sdk@helloworld
@@ -42,6 +253,7 @@ jobs:
 
       - name: Check build output
         run: |
+          set -euo pipefail
           src="bin/packages/${{ matrix.arch }}/packages_ci"
           if [ ! -d "$src" ]; then
             echo "::error::build produced no output directory: $src"
@@ -49,11 +261,23 @@ jobs:
           fi
           count=$(find "$src" -maxdepth 1 -type f \( -name '*.ipk' -o -name '*.apk' \) | wc -l)
           echo "built packages: $count"
-          ls -lh "$src" | head -40
+          ls -lh "$src" | sed -n '1,60p'
           if [ "$count" -eq 0 ]; then
             echo "::error::no .ipk/.apk files were produced"
             exit 1
           fi
+
+          missing=0
+          for pkg in dae honk luci-app-daeuniverse; do
+            built=$(ls -1 "$src" | grep -E "^${pkg}[_-]" || true)
+            if [ -n "$built" ]; then
+              echo "::notice::$pkg built: $(echo "$built" | tr '\n' ' ')"
+            else
+              echo "::error::$pkg was not built"
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
 
       - name: Upload packages
         uses: actions/upload-artifact@v7
