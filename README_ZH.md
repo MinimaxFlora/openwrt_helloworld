@@ -2,7 +2,7 @@
 
 # OpenWrt HelloWorld
 
-**80+ 个软件包，6 个 SDK 目标，一个带签名的软件源——全部由源码重新编译，没有一个是手工上传的二进制。**
+**整份清单，6 个 SDK 目标，一个带签名的软件源——全部由源码重新编译，没有一个是手工上传的二进制。**
 
 [![Build Packages](https://github.com/MinimaxFlora/openwrt_helloworld/actions/workflows/build-packages.yml/badge.svg?branch=master)](https://github.com/MinimaxFlora/openwrt_helloworld/actions/workflows/build-packages.yml)
 ![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10%20%7C%2025.12-00A0E9?style=flat-square)
@@ -23,7 +23,7 @@ eBPF 透明代理内核（`dae`、`honk`）、围绕它们构建的 LuCI 前端�
 这个源里没有任何一个二进制是手工打包上传的。每一个 `.ipk` / `.apk` 都由仓库里这份公开的 GitHub Actions
 工作流产出：在官方 OpenWrt SDK 容器里按目标架构、目标发行版编译，在 runner 上签名，再通过 HTTPS 分发。
 
-- **每个目标 80+ 个包**——下面目录里的 70 个组件，加上各插件自带语言的 LuCI 翻译包——覆盖 3 种架构 × 2 个 OpenWrt 版本。
+- **每个目标都是整份清单**——下面目录里的 70 个组件，加上各插件自带语言的 LuCI 翻译包——覆盖 3 种架构 × 2 个 OpenWrt 版本。
 - **构建过程全程可见**——工作流就是唯一的构建系统，可以读、可以 fork、可以自己重跑。
 - **索引与包均签名**——24.10 用 `usign`，25.12 用 `apk` adb 签名。路由器上不需要 `--allow-untrusted`。
 
