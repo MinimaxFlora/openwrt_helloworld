@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<title>aarch64_cortex-a53</title>
+		<meta charset="utf-8">
+		<meta name="color-scheme" content="light dark">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<style>
+* { padding: 0; margin: 0; box-sizing: border-box; }
+
+body {
+	font-family: Inter, system-ui, sans-serif;
+	font-size: 16px;
+	text-rendering: optimizespeed;
+	background-color: #f3f6f7;
+	min-height: 100vh;
+}
+
+img,
+svg {
+	vertical-align: middle;
+	z-index: 1;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+	border-radius: 5px;
+}
+
+td img {
+	max-width: 1.5em;
+	max-height: 2em;
+	object-fit: cover;
+}
+
+body,
+a,
+svg,
+.layout.current,
+.layout.current svg,
+.go-up {
+	color: #333;
+	text-decoration: none;
+}
+
+#layout-list, #layout-grid {
+	cursor: pointer;
+}
+
+.wrapper {
+	max-width: 1200px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+header,
+.meta {
+	padding-left: 5%;
+	padding-right: 5%;
+}
+
+td a {
+	color: #006ed3;
+	text-decoration: none;
+}
+
+td a:hover {
+	color: #0095e4;
+}
+
+td a:visited {
+	color: #800080;
+}
+
+td a:visited:hover {
+	color: #b900b9;
+}
+
+th:first-child,
+td:first-child {
+	width: 5%;
+}
+
+th:last-child,
+td:last-child {
+	width: 5%;
+}
+
+.size,
+.timestamp {
+	font-size: 14px;
+}
+
+.grid .size {
+	font-size: 12px;
+	margin-top: .5em;
+	color: #496a84;
+}
+
+header {
+	padding-top: 15px;
+	padding-bottom: 15px;
+	box-shadow: 0px 0px 20px 0px rgb(0 0 0 / 10%);
+}
+
+.breadcrumbs {
+	text-transform: uppercase;
+	font-size: 10px;
+	letter-spacing: 1px;
+	color: #939393;
+	margin-bottom: 5px;
+	padding-left: 3px;
+}
+
+h1 {
+	font-size: 20px;
+	font-family: Poppins, system-ui, sans-serif;
+	font-weight: normal;
+	white-space: nowrap;
+	overflow-x: hidden;
+	text-overflow: ellipsis;
+	color: #c5c5c5;
+}
+
+h1 a,
+th a {
+	color: #000;
+}
+
+h1 a {
+	padding: 0 3px;
+	margin: 0 1px;
+}
+
+h1 a:hover {
+	background: #ffffc4;
+}
+
+h1 a:first-child {
+	margin: 0;
+}
+
+header,
+main {
+	background-color: white;
+}
+
+main {
+	margin: 3em auto 0;
+	border-radius: 5px;
+	box-shadow: 0 2px 5px 1px rgb(0 0 0 / 5%);
+}
+
+.meta {
+	display: flex;
+	gap: 1em;
+	font-size: 14px;
+	border-bottom: 1px solid #e5e9ea;
+	padding-top: 1em;
+	padding-bottom: 1em;
+}
+
+#summary {
+	display: flex;
+	gap: 1em;
+	align-items: center;
+	margin-right: auto;
+}
+
+.filter-container {
+	position: relative;
+	display: inline-block;
+	margin-left: 1em;
+}
+
+#search-icon {
+	color: #777;
+	position: absolute;
+	height: 1em;
+	top: .6em;
+	left: .5em;
+}
+
+#filter {
+	padding: .5em 1em .5em 2.5em;
+	border: none;
+	border: 1px solid #CCC;
+	border-radius: 5px;
+	font-family: inherit;
+	position: relative;
+	z-index: 2;
+	background: none;
+}
+
+.layout,
+.layout svg {
+	color: #9a9a9a;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+tbody tr,
+tbody tr a,
+.entry a {
+	transition: all .15s;
+}
+
+tbody tr:hover,
+.grid .entry a:hover {
+	background-color: #f4f9fd;
+}
+
+th,
+td {
+	text-align: left;
+}
+
+th {
+	position: sticky;
+	top: 0;
+	background: white;
+	white-space: nowrap;
+	z-index: 2;
+	text-transform: uppercase;
+	font-size: 14px;
+	letter-spacing: 1px;
+	padding: .75em 0;
+}
+
+td {
+	white-space: nowrap;
+}
+
+td:nth-child(2) {
+	width: 75%;
+}
+
+td:nth-child(2) a {
+	padding: 1em 0;
+	display: block;
+}
+
+td:nth-child(3),
+th:nth-child(3) {
+	padding: 0 20px 0 20px;
+	min-width: 150px;
+}
+
+td .go-up {
+	text-transform: uppercase;
+	font-size: 12px;
+	font-weight: bold;
+}
+
+.name,
+.go-up {
+	word-break: break-all;
+	overflow-wrap: break-word;
+	white-space: pre-wrap;
+}
+
+.listing .icon-tabler {
+	color: #454545;
+}
+
+.listing .icon-tabler-folder-filled {
+	color: #ffb900 !important;
+}
+
+.sizebar {
+	position: relative;
+	padding: 0.25rem 0.5rem;
+	display: flex;
+}
+
+.sizebar-bar {
+	background-color: #dbeeff;
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 0;
+	height: 100%;
+	pointer-events: none;
+}
+
+.sizebar-text {
+	position: relative;
+	z-index: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(16em, 1fr));
+	gap: 2px;
+}
+
+.grid .entry {
+	position: relative;
+	width: 100%;
+}
+
+.grid .entry a {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 1.5em;
+	height: 100%;
+}
+
+.grid .entry svg {
+	width: 75px;
+	height: 75px;
+}
+
+.grid .entry img {
+	max-height: 200px;
+	object-fit: cover;
+}
+
+.grid .entry .name {
+	margin-top: 1em;
+}
+
+footer {
+	padding: 40px 20px;
+	font-size: 16px;
+	text-align: center;
+	line-height: 2;
+}
+
+.caddy-logo {
+	display: inline-block;
+	height: 2em;
+	margin: -4px auto 0 5px;
+}
+
+@media (max-width: 600px) {
+	.hideable {
+		display: none;
+	}
+
+	td:nth-child(2) {
+		width: auto;
+	}
+
+	th:nth-child(3),
+	td:nth-child(3) {
+		padding-right: 5%;
+		text-align: right;
+	}
+
+	h1 {
+		color: #000;
+	}
+
+	h1 a {
+		margin: 0;
+	}
+
+	#filter {
+		max-width: 100px;
+	}
+
+	.grid .entry {
+		max-width: initial;
+	}
+}
+
+
+@media (prefers-color-scheme: dark) {
+	html {
+		background: black; /* overscroll */
+	}
+
+	body {
+		background: linear-gradient(180deg, rgb(34 50 66) 0%, rgb(26 31 38) 100%);
+		background-attachment: fixed;
+	}
+
+	body,
+	a,
+	svg,
+	.layout.current,
+	.layout.current svg,
+	.go-up {
+		color: #ccc;
+	}
+
+	h1 a,
+	th a {
+		color: white;
+	}
+
+	h1 {
+		color: white;
+	}
+
+	h1 a:hover {
+		background: hsl(213deg 100% 73% / 20%);
+	}
+
+	header,
+	main,
+	.grid .entry {
+		background-color: #101720;
+	}
+
+	tbody tr:hover,
+	.grid .entry a:hover {
+		background-color: #162030;
+		color: #fff;
+	}
+
+	th {
+		background-color: #18212c;
+	}
+
+	td a,
+	.listing .icon-tabler {
+		color: #abc8e3;
+	}
+
+	td a:hover,
+	td a:hover .icon-tabler {
+		color: white;
+	}
+
+	td a:visited {
+		color: #cd53cd;
+	}
+
+	td a:visited:hover {
+		color: #f676f6;
+	}
+
+	#search-icon {
+		color: #7798c4;
+	}
+
+	#filter {
+		color: #ffffff;
+		border: 1px solid #29435c;
+	}
+
+	.meta {
+		border-bottom: 1px solid #222e3b;
+	}
+
+	.sizebar-bar {
+		background-color: #1f3549;
+	}
+
+	.grid .entry a {
+		background-color: #080b0f;
+	}
+
+	#Wordmark path,
+	#R path {
+		fill: #ccc !important;
+	}
+	#R circle {
+		stroke: #ccc !important;
+	}
+}
+
+
+/* static-hosting extras: the list/grid switch is client side here */
+#listing.grid > table { display: none; }
+#listing:not(.grid) > .gridview { display: none; }
+/* usage instructions block - same markup/css as opkg.cooluc.com */
+.readme { margin-left: 50px; margin-right: 50px; }
+.well { background-color: #e8eef4; border-radius: 8px; font-size: 85%; line-height: 1.45; overflow: auto; padding: 12px; max-width: 980px; }
+.code { font-family: 'Lucida Console', 'Ubuntu Mono', Courier, monospace; }
+@media (prefers-color-scheme: dark) {
+	.well { background-color: #090d11; }
+}
+</style>
+</head>
+<body>
+	<header>
+		<div class="wrapper">
+			<div class="breadcrumbs">Folder Path</div>
+				<h1>
+					<a href="/">/</a><a href="/openwrt-24.10/">openwrt-24.10</a>/<a href="/openwrt-24.10/aarch64_cortex-a53/">aarch64_cortex-a53</a>/
+				</h1>
+			</div>
+		</header>
+		<div class="wrapper">
+			<main>
+				<div class="meta">
+					<div id="summary">
+						<span class="meta-item">
+							<b>0</b> directories
+						</span>
+						<span class="meta-item">
+							<b>85</b> files
+						</span>
+					</div>
+					<a id="layout-list" class="layout current">
+						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-list" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+							<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+							<path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/>
+							<path d="M4 14m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/>
+						</svg>
+						List
+					</a>
+					<a id="layout-grid" class="layout">
+						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+							<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+							<path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>
+							<path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>
+							<path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>
+							<path d="M14 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>
+						</svg>
+						Grid
+					</a>
+				</div>
+				<div class="listing" id="listing">
+				<table aria-describedby="summary">
+					<thead>
+					<tr>
+						<th></th>
+						<th>
+							<a href="?sort=namedirfirst&amp;order=desc" class="icon">
+								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-up" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+									<path d="M18 14l-6 -6l-6 6h12"/>
+								</svg>
+							</a>
+							<a href="?sort=name&amp;order=asc">
+								Name
+							</a>
+							<div class="filter-container">
+								<svg id="search-icon" xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+									<path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+									<path d="M21 21l-6 -6"/>
+								</svg>
+								<input type="search" placeholder="Search" id="filter">
+							</div>
+						</th>
+						<th>
+							<a href="?sort=size&amp;order=asc">
+								Size
+							</a>
+						</th>
+						<th class="hideable">
+							<a href="?sort=time&amp;order=asc">
+								Modified
+							</a>
+						</th>
+						<th class="hideable"></th>
+					</tr>
+					</thead>
+					<tbody>
+<tr class="file"><td></td><td><a href="../"><span class="go-up">..</span></a></td><td>&mdash;</td><td class="timestamp hideable"></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-lib-pam_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-lib-pam_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="2684"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">2.6 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:41Z">2026-12-04T12:42:41Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-lib-pcre_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-lib-pcre_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="59621"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">58.2 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-lib-ssl_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-lib-ssl_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="10986"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">10.7 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-lib-strings_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-lib-strings_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="3767"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">3.7 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-lib-traffic_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-lib-traffic_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="4206"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">4.1 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-lib-transparent_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-lib-transparent_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="2540"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">2.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-mod-ftppr_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-mod-ftppr_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="25832"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">25.2 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-mod-mycrypt_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-mod-mycrypt_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="8207"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">8.0 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-mod-pop3p_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-mod-pop3p_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="22185"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">21.7 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-mod-proxy_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-mod-proxy_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="33047"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">32.3 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-mod-smtpp_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-mod-smtpp_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="24542"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">24.0 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-mod-socks_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-mod-socks_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="24831"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">24.2 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-mod-tcppm_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-mod-tcppm_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="21842"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">21.3 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-mod-tlspr_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-mod-tlspr_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="23937"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">23.4 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy-mod-udppm_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy-mod-udppm_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="22221"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">21.7 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="3proxy_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">3proxy_0.9.5-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="99774"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">97.4 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="chinadns-ng_2025.08.09-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">chinadns-ng_2025.08.09-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="269739"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">263.4 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="dae_2026.12.02~7b62ec4-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">dae_2026.12.02~7b62ec4-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="12771782"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">12.2 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:43Z">2026-12-04T12:42:43Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="dns2socks-rust_0.2.6-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">dns2socks-rust_0.2.6-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="984722"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">961.6 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:42Z">2026-12-04T12:42:42Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="dns2socks_2.1-r3_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">dns2socks_2.1-r3_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="11821"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">11.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:43Z">2026-12-04T12:42:43Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="dns2tcp_1.1.2-r3_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">dns2tcp_1.1.2-r3_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="12346"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">12.1 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:43Z">2026-12-04T12:42:43Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="geoview_0.2.9-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">geoview_0.2.9-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="2996690"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">2.9 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:44Z">2026-12-04T12:42:44Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="honk_2026.12.01~8b0687b-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">honk_2026.12.01~8b0687b-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="12861937"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">12.3 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:44Z">2026-12-04T12:42:44Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="hysteria_2.14.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">hysteria_2.14.0-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="8550956"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">8.2 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:45Z">2026-12-04T12:42:45Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="ipt2socks_1.1.4-r3_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">ipt2socks_1.1.4-r3_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="26134"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">25.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:45Z">2026-12-04T12:42:45Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="lua-neturl_1.2.1-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">lua-neturl_1.2.1-r1_all.ipk</span></a></td><td class="size" data-size="5336"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">5.2 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:45Z">2026-12-04T12:42:45Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-app-daeuniverse_2.0.0-r4_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-app-daeuniverse_2.0.0-r4_all.ipk</span></a></td><td class="size" data-size="1428276"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">1.4 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:45Z">2026-12-04T12:42:45Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-app-fchomo_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-app-fchomo_26.338.37003~794bcd1_all.ipk</span></a></td><td class="size" data-size="304675"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">297.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:45Z">2026-12-04T12:42:45Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-app-homeproxy_20261130-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-app-homeproxy_20261130-r1_all.ipk</span></a></td><td class="size" data-size="6885166"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">6.6 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:46Z">2026-12-04T12:42:46Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-app-momo_1.2.2-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-app-momo_1.2.2-r1_all.ipk</span></a></td><td class="size" data-size="8283"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">8.1 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:46Z">2026-12-04T12:42:46Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-app-nikki_1.26.2-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-app-nikki_1.26.2-r1_all.ipk</span></a></td><td class="size" data-size="10866"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">10.6 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:46Z">2026-12-04T12:42:46Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-app-openclash_0.48.002_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-app-openclash_0.48.002_all.ipk</span></a></td><td class="size" data-size="8339304"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">8.0 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:46Z">2026-12-04T12:42:46Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-app-passwall2_26.12.1-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-app-passwall2_26.12.1-r1_all.ipk</span></a></td><td class="size" data-size="384869"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">375.8 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:46Z">2026-12-04T12:42:46Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-app-passwall_26.12.1-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-app-passwall_26.12.1-r1_all.ipk</span></a></td><td class="size" data-size="878093"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">857.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-app-ssr-plus_198-r5_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-app-ssr-plus_198-r5_all.ipk</span></a></td><td class="size" data-size="519172"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">507.0 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-daeuniverse-zh-cn_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-daeuniverse-zh-cn_26.338.37003~794bcd1_all.ipk</span></a></td><td class="size" data-size="5215"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">5.1 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-fchomo-zh-cn_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-fchomo-zh-cn_26.338.37003~794bcd1_all.ipk</span></a></td><td class="size" data-size="17102"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">16.7 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-fchomo-zh-tw_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-fchomo-zh-tw_26.338.37003~794bcd1_all.ipk</span></a></td><td class="size" data-size="17268"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">16.9 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-homeproxy-zh-cn_20261130-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-homeproxy-zh-cn_20261130-r1_all.ipk</span></a></td><td class="size" data-size="11828"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">11.6 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-momo-zh-cn_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-momo-zh-cn_26.338.37003~794bcd1_all.ipk</span></a></td><td class="size" data-size="3566"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">3.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-nikki-ru_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-nikki-ru_26.338.37003~794bcd1_all.ipk</span></a></td><td class="size" data-size="5756"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">5.6 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-nikki-zh-cn_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-nikki-zh-cn_26.338.37003~794bcd1_all.ipk</span></a></td><td class="size" data-size="5274"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">5.2 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-nikki-zh-tw_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-nikki-zh-tw_26.338.37003~794bcd1_all.ipk</span></a></td><td class="size" data-size="5290"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">5.2 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-passwall-zh-cn_26.12.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-passwall-zh-cn_26.12.1_all.ipk</span></a></td><td class="size" data-size="17623"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">17.2 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-passwall2-fa_26.12.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-passwall2-fa_26.12.1_all.ipk</span></a></td><td class="size" data-size="24935"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">24.4 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-passwall2-ru_26.12.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-passwall2-ru_26.12.1_all.ipk</span></a></td><td class="size" data-size="26085"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">25.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-passwall2-zh-cn_26.12.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-passwall2-zh-cn_26.12.1_all.ipk</span></a></td><td class="size" data-size="21777"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">21.3 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-passwall2-zh-tw_26.12.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-passwall2-zh-tw_26.12.1_all.ipk</span></a></td><td class="size" data-size="22040"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">21.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="luci-i18n-ssr-plus-zh-cn_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">luci-i18n-ssr-plus-zh-cn_26.338.37003~794bcd1_all.ipk</span></a></td><td class="size" data-size="14853"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">14.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="microsocks_1.0.5-r2_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">microsocks_1.0.5-r2_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="7202"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">7.0 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:47Z">2026-12-04T12:42:47Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="mihomo_1.19.34-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">mihomo_1.19.34-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="20502323"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">19.6 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:48Z">2026-12-04T12:42:48Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="momo_2026.10.14-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">momo_2026.10.14-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="49796"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">48.6 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:48Z">2026-12-04T12:42:48Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="naiveproxy_154.0.8037.49-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">naiveproxy_154.0.8037.49-r5_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="3986646"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">3.8 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:48Z">2026-12-04T12:42:48Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="nikki_2026.10.10-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">nikki_2026.10.10-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="53283"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">52.0 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:48Z">2026-12-04T12:42:48Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="Packages"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/></svg><span class="name">Packages</span></a></td><td class="size" data-size="50153"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">49.0 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:57Z">2026-12-04T12:42:57Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="Packages.gz"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-zip" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 20.735a2 2 0 0 1 -1 -1.735v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-1"/><path d="M11 17a2 2 0 0 1 2 2v2a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-2a2 2 0 0 1 2 -2z"/><path d="M11 5l-1 0"/><path d="M13 7l-1 0"/><path d="M11 9l-1 0"/><path d="M13 11l-1 0"/><path d="M11 13l-1 0"/><path d="M13 15l-1 0"/></svg><span class="name">Packages.gz</span></a></td><td class="size" data-size="10509"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">10.3 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:57Z">2026-12-04T12:42:57Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="Packages.sig"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/></svg><span class="name">Packages.sig</span></a></td><td class="size" data-size="151"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">151 B</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:57Z">2026-12-04T12:42:57Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="redsocks2_0.72-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">redsocks2_0.72-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="60542"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">59.1 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:48Z">2026-12-04T12:42:48Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadow-tls_0.2.25-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadow-tls_0.2.25-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="1527211"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">1.5 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-libev-config_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-libev-config_3.3.5-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="1337"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">1.3 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-libev-ss-local_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-libev-ss-local_3.3.5-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="52865"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">51.6 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-libev-ss-redir_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-libev-ss-redir_3.3.5-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="47528"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">46.4 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-libev-ss-rules_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-libev-ss-rules_3.3.5-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="2741"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">2.7 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-libev-ss-server_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-libev-ss-server_3.3.5-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="57643"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">56.3 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-libev-ss-tunnel_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-libev-ss-tunnel_3.3.5-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="45541"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">44.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-rust-sslocal_1.25.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-rust-sslocal_1.25.0-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="3857780"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">3.7 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-rust-ssmanager_1.25.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-rust-ssmanager_1.25.0-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="3111253"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">3.0 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-rust-ssserver_1.25.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-rust-ssserver_1.25.0-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="3059496"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">2.9 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-rust-ssservice_1.25.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-rust-ssservice_1.25.0-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="4043551"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">3.9 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocks-rust-ssurl_1.25.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocks-rust-ssurl_1.25.0-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="901666"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">880.5 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocksr-libev-ssr-check_2.5.6-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocksr-libev-ssr-check_2.5.6-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="3376"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">3.3 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocksr-libev-ssr-local_2.5.6-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocksr-libev-ssr-local_2.5.6-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="63477"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">62.0 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocksr-libev-ssr-nat_2.5.6-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocksr-libev-ssr-nat_2.5.6-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="3019"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">2.9 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:49Z">2026-12-04T12:42:49Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocksr-libev-ssr-redir_2.5.6-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocksr-libev-ssr-redir_2.5.6-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="57024"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">55.7 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:50Z">2026-12-04T12:42:50Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="shadowsocksr-libev-ssr-server_2.5.6-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">shadowsocksr-libev-ssr-server_2.5.6-r13_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="66847"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">65.3 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:50Z">2026-12-04T12:42:50Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="simple-obfs-client_0.0.5-r3_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">simple-obfs-client_0.0.5-r3_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="32020"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">31.3 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:50Z">2026-12-04T12:42:50Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="simple-obfs-server_0.0.5-r3_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">simple-obfs-server_0.0.5-r3_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="34627"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">33.8 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:50Z">2026-12-04T12:42:50Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="sing-box-tiny_1.15.0_alpha16-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">sing-box-tiny_1.15.0_alpha16-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="15594216"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">14.9 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:50Z">2026-12-04T12:42:50Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="sing-box_1.15.0_alpha16-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">sing-box_1.15.0_alpha16-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="20841199"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">19.9 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:52Z">2026-12-04T12:42:52Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="tcping_0.3-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">tcping_0.3-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="4312"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">4.2 KiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:52Z">2026-12-04T12:42:52Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="v2ray-geoip_202611260018.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">v2ray-geoip_202611260018.1_all.ipk</span></a></td><td class="size" data-size="3465624"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">3.3 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:52Z">2026-12-04T12:42:52Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="v2ray-geosite_202611262204.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">v2ray-geosite_202611262204.1_all.ipk</span></a></td><td class="size" data-size="3798775"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">3.6 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:52Z">2026-12-04T12:42:52Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="v2ray-plugin_5.57.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">v2ray-plugin_5.57.0-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="6275403"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">6.0 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:52Z">2026-12-04T12:42:52Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="xray-core_26.11.9-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">xray-core_26.11.9-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="11003666"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">10.5 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:53Z">2026-12-04T12:42:53Z</time></td><td class="hideable"></td></tr>
+<tr class="file"><td></td><td><a href="xray-plugin_1.8.24-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><span class="name">xray-plugin_1.8.24-r1_aarch64_cortex-a53.ipk</span></a></td><td class="size" data-size="7004959"><div class="sizebar"><div class="sizebar-bar"></div><div class="sizebar-text">6.7 MiB</div></div></td><td class="timestamp hideable"><time datetime="2026-12-04T12:42:53Z">2026-12-04T12:42:53Z</time></td><td class="hideable"></td></tr>
+					</tbody>
+				</table>
+				<div class="gridview">
+<div class="entry"><a href="3proxy-lib-pam_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-lib-pam_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-lib-pam_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">2.6 KiB</div></a></div>
+<div class="entry"><a href="3proxy-lib-pcre_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-lib-pcre_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-lib-pcre_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">58.2 KiB</div></a></div>
+<div class="entry"><a href="3proxy-lib-ssl_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-lib-ssl_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-lib-ssl_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">10.7 KiB</div></a></div>
+<div class="entry"><a href="3proxy-lib-strings_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-lib-strings_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-lib-strings_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">3.7 KiB</div></a></div>
+<div class="entry"><a href="3proxy-lib-traffic_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-lib-traffic_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-lib-traffic_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">4.1 KiB</div></a></div>
+<div class="entry"><a href="3proxy-lib-transparent_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-lib-transparent_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-lib-transparent_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">2.5 KiB</div></a></div>
+<div class="entry"><a href="3proxy-mod-ftppr_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-mod-ftppr_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-mod-ftppr_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">25.2 KiB</div></a></div>
+<div class="entry"><a href="3proxy-mod-mycrypt_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-mod-mycrypt_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-mod-mycrypt_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">8.0 KiB</div></a></div>
+<div class="entry"><a href="3proxy-mod-pop3p_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-mod-pop3p_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-mod-pop3p_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">21.7 KiB</div></a></div>
+<div class="entry"><a href="3proxy-mod-proxy_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-mod-proxy_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-mod-proxy_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">32.3 KiB</div></a></div>
+<div class="entry"><a href="3proxy-mod-smtpp_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-mod-smtpp_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-mod-smtpp_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">24.0 KiB</div></a></div>
+<div class="entry"><a href="3proxy-mod-socks_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-mod-socks_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-mod-socks_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">24.2 KiB</div></a></div>
+<div class="entry"><a href="3proxy-mod-tcppm_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-mod-tcppm_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-mod-tcppm_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">21.3 KiB</div></a></div>
+<div class="entry"><a href="3proxy-mod-tlspr_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-mod-tlspr_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-mod-tlspr_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">23.4 KiB</div></a></div>
+<div class="entry"><a href="3proxy-mod-udppm_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy-mod-udppm_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy-mod-udppm_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">21.7 KiB</div></a></div>
+<div class="entry"><a href="3proxy_0.9.5-r5_aarch64_cortex-a53.ipk" title="3proxy_0.9.5-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">3proxy_0.9.5-r5_aarch64_cortex-a53.ipk</div><div class="size">97.4 KiB</div></a></div>
+<div class="entry"><a href="chinadns-ng_2025.08.09-r1_aarch64_cortex-a53.ipk" title="chinadns-ng_2025.08.09-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">chinadns-ng_2025.08.09-r1_aarch64_cortex-a53.ipk</div><div class="size">263.4 KiB</div></a></div>
+<div class="entry"><a href="dae_2026.12.02~7b62ec4-r1_aarch64_cortex-a53.ipk" title="dae_2026.12.02~7b62ec4-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">dae_2026.12.02~7b62ec4-r1_aarch64_cortex-a53.ipk</div><div class="size">12.2 MiB</div></a></div>
+<div class="entry"><a href="dns2socks-rust_0.2.6-r1_aarch64_cortex-a53.ipk" title="dns2socks-rust_0.2.6-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">dns2socks-rust_0.2.6-r1_aarch64_cortex-a53.ipk</div><div class="size">961.6 KiB</div></a></div>
+<div class="entry"><a href="dns2socks_2.1-r3_aarch64_cortex-a53.ipk" title="dns2socks_2.1-r3_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">dns2socks_2.1-r3_aarch64_cortex-a53.ipk</div><div class="size">11.5 KiB</div></a></div>
+<div class="entry"><a href="dns2tcp_1.1.2-r3_aarch64_cortex-a53.ipk" title="dns2tcp_1.1.2-r3_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">dns2tcp_1.1.2-r3_aarch64_cortex-a53.ipk</div><div class="size">12.1 KiB</div></a></div>
+<div class="entry"><a href="geoview_0.2.9-r1_aarch64_cortex-a53.ipk" title="geoview_0.2.9-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">geoview_0.2.9-r1_aarch64_cortex-a53.ipk</div><div class="size">2.9 MiB</div></a></div>
+<div class="entry"><a href="honk_2026.12.01~8b0687b-r1_aarch64_cortex-a53.ipk" title="honk_2026.12.01~8b0687b-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">honk_2026.12.01~8b0687b-r1_aarch64_cortex-a53.ipk</div><div class="size">12.3 MiB</div></a></div>
+<div class="entry"><a href="hysteria_2.14.0-r1_aarch64_cortex-a53.ipk" title="hysteria_2.14.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">hysteria_2.14.0-r1_aarch64_cortex-a53.ipk</div><div class="size">8.2 MiB</div></a></div>
+<div class="entry"><a href="ipt2socks_1.1.4-r3_aarch64_cortex-a53.ipk" title="ipt2socks_1.1.4-r3_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">ipt2socks_1.1.4-r3_aarch64_cortex-a53.ipk</div><div class="size">25.5 KiB</div></a></div>
+<div class="entry"><a href="lua-neturl_1.2.1-r1_all.ipk" title="lua-neturl_1.2.1-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">lua-neturl_1.2.1-r1_all.ipk</div><div class="size">5.2 KiB</div></a></div>
+<div class="entry"><a href="luci-app-daeuniverse_2.0.0-r4_all.ipk" title="luci-app-daeuniverse_2.0.0-r4_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-app-daeuniverse_2.0.0-r4_all.ipk</div><div class="size">1.4 MiB</div></a></div>
+<div class="entry"><a href="luci-app-fchomo_26.338.37003~794bcd1_all.ipk" title="luci-app-fchomo_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-app-fchomo_26.338.37003~794bcd1_all.ipk</div><div class="size">297.5 KiB</div></a></div>
+<div class="entry"><a href="luci-app-homeproxy_20261130-r1_all.ipk" title="luci-app-homeproxy_20261130-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-app-homeproxy_20261130-r1_all.ipk</div><div class="size">6.6 MiB</div></a></div>
+<div class="entry"><a href="luci-app-momo_1.2.2-r1_all.ipk" title="luci-app-momo_1.2.2-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-app-momo_1.2.2-r1_all.ipk</div><div class="size">8.1 KiB</div></a></div>
+<div class="entry"><a href="luci-app-nikki_1.26.2-r1_all.ipk" title="luci-app-nikki_1.26.2-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-app-nikki_1.26.2-r1_all.ipk</div><div class="size">10.6 KiB</div></a></div>
+<div class="entry"><a href="luci-app-openclash_0.48.002_all.ipk" title="luci-app-openclash_0.48.002_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-app-openclash_0.48.002_all.ipk</div><div class="size">8.0 MiB</div></a></div>
+<div class="entry"><a href="luci-app-passwall2_26.12.1-r1_all.ipk" title="luci-app-passwall2_26.12.1-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-app-passwall2_26.12.1-r1_all.ipk</div><div class="size">375.8 KiB</div></a></div>
+<div class="entry"><a href="luci-app-passwall_26.12.1-r1_all.ipk" title="luci-app-passwall_26.12.1-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-app-passwall_26.12.1-r1_all.ipk</div><div class="size">857.5 KiB</div></a></div>
+<div class="entry"><a href="luci-app-ssr-plus_198-r5_all.ipk" title="luci-app-ssr-plus_198-r5_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-app-ssr-plus_198-r5_all.ipk</div><div class="size">507.0 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-daeuniverse-zh-cn_26.338.37003~794bcd1_all.ipk" title="luci-i18n-daeuniverse-zh-cn_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-daeuniverse-zh-cn_26.338.37003~794bcd1_all.ipk</div><div class="size">5.1 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-fchomo-zh-cn_26.338.37003~794bcd1_all.ipk" title="luci-i18n-fchomo-zh-cn_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-fchomo-zh-cn_26.338.37003~794bcd1_all.ipk</div><div class="size">16.7 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-fchomo-zh-tw_26.338.37003~794bcd1_all.ipk" title="luci-i18n-fchomo-zh-tw_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-fchomo-zh-tw_26.338.37003~794bcd1_all.ipk</div><div class="size">16.9 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-homeproxy-zh-cn_20261130-r1_all.ipk" title="luci-i18n-homeproxy-zh-cn_20261130-r1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-homeproxy-zh-cn_20261130-r1_all.ipk</div><div class="size">11.6 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-momo-zh-cn_26.338.37003~794bcd1_all.ipk" title="luci-i18n-momo-zh-cn_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-momo-zh-cn_26.338.37003~794bcd1_all.ipk</div><div class="size">3.5 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-nikki-ru_26.338.37003~794bcd1_all.ipk" title="luci-i18n-nikki-ru_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-nikki-ru_26.338.37003~794bcd1_all.ipk</div><div class="size">5.6 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-nikki-zh-cn_26.338.37003~794bcd1_all.ipk" title="luci-i18n-nikki-zh-cn_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-nikki-zh-cn_26.338.37003~794bcd1_all.ipk</div><div class="size">5.2 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-nikki-zh-tw_26.338.37003~794bcd1_all.ipk" title="luci-i18n-nikki-zh-tw_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-nikki-zh-tw_26.338.37003~794bcd1_all.ipk</div><div class="size">5.2 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-passwall-zh-cn_26.12.1_all.ipk" title="luci-i18n-passwall-zh-cn_26.12.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-passwall-zh-cn_26.12.1_all.ipk</div><div class="size">17.2 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-passwall2-fa_26.12.1_all.ipk" title="luci-i18n-passwall2-fa_26.12.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-passwall2-fa_26.12.1_all.ipk</div><div class="size">24.4 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-passwall2-ru_26.12.1_all.ipk" title="luci-i18n-passwall2-ru_26.12.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-passwall2-ru_26.12.1_all.ipk</div><div class="size">25.5 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-passwall2-zh-cn_26.12.1_all.ipk" title="luci-i18n-passwall2-zh-cn_26.12.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-passwall2-zh-cn_26.12.1_all.ipk</div><div class="size">21.3 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-passwall2-zh-tw_26.12.1_all.ipk" title="luci-i18n-passwall2-zh-tw_26.12.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-passwall2-zh-tw_26.12.1_all.ipk</div><div class="size">21.5 KiB</div></a></div>
+<div class="entry"><a href="luci-i18n-ssr-plus-zh-cn_26.338.37003~794bcd1_all.ipk" title="luci-i18n-ssr-plus-zh-cn_26.338.37003~794bcd1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">luci-i18n-ssr-plus-zh-cn_26.338.37003~794bcd1_all.ipk</div><div class="size">14.5 KiB</div></a></div>
+<div class="entry"><a href="microsocks_1.0.5-r2_aarch64_cortex-a53.ipk" title="microsocks_1.0.5-r2_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">microsocks_1.0.5-r2_aarch64_cortex-a53.ipk</div><div class="size">7.0 KiB</div></a></div>
+<div class="entry"><a href="mihomo_1.19.34-r1_aarch64_cortex-a53.ipk" title="mihomo_1.19.34-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">mihomo_1.19.34-r1_aarch64_cortex-a53.ipk</div><div class="size">19.6 MiB</div></a></div>
+<div class="entry"><a href="momo_2026.10.14-r1_aarch64_cortex-a53.ipk" title="momo_2026.10.14-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">momo_2026.10.14-r1_aarch64_cortex-a53.ipk</div><div class="size">48.6 KiB</div></a></div>
+<div class="entry"><a href="naiveproxy_154.0.8037.49-r5_aarch64_cortex-a53.ipk" title="naiveproxy_154.0.8037.49-r5_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">naiveproxy_154.0.8037.49-r5_aarch64_cortex-a53.ipk</div><div class="size">3.8 MiB</div></a></div>
+<div class="entry"><a href="nikki_2026.10.10-r1_aarch64_cortex-a53.ipk" title="nikki_2026.10.10-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">nikki_2026.10.10-r1_aarch64_cortex-a53.ipk</div><div class="size">52.0 KiB</div></a></div>
+<div class="entry"><a href="Packages" title="Packages"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/></svg><div class="name">Packages</div><div class="size">49.0 KiB</div></a></div>
+<div class="entry"><a href="Packages.gz" title="Packages.gz"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-zip" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 20.735a2 2 0 0 1 -1 -1.735v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-1"/><path d="M11 17a2 2 0 0 1 2 2v2a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-2a2 2 0 0 1 2 -2z"/><path d="M11 5l-1 0"/><path d="M13 7l-1 0"/><path d="M11 9l-1 0"/><path d="M13 11l-1 0"/><path d="M11 13l-1 0"/><path d="M13 15l-1 0"/></svg><div class="name">Packages.gz</div><div class="size">10.3 KiB</div></a></div>
+<div class="entry"><a href="Packages.sig" title="Packages.sig"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/></svg><div class="name">Packages.sig</div><div class="size">151 B</div></a></div>
+<div class="entry"><a href="redsocks2_0.72-r1_aarch64_cortex-a53.ipk" title="redsocks2_0.72-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">redsocks2_0.72-r1_aarch64_cortex-a53.ipk</div><div class="size">59.1 KiB</div></a></div>
+<div class="entry"><a href="shadow-tls_0.2.25-r1_aarch64_cortex-a53.ipk" title="shadow-tls_0.2.25-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadow-tls_0.2.25-r1_aarch64_cortex-a53.ipk</div><div class="size">1.5 MiB</div></a></div>
+<div class="entry"><a href="shadowsocks-libev-config_3.3.5-r13_aarch64_cortex-a53.ipk" title="shadowsocks-libev-config_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-libev-config_3.3.5-r13_aarch64_cortex-a53.ipk</div><div class="size">1.3 KiB</div></a></div>
+<div class="entry"><a href="shadowsocks-libev-ss-local_3.3.5-r13_aarch64_cortex-a53.ipk" title="shadowsocks-libev-ss-local_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-libev-ss-local_3.3.5-r13_aarch64_cortex-a53.ipk</div><div class="size">51.6 KiB</div></a></div>
+<div class="entry"><a href="shadowsocks-libev-ss-redir_3.3.5-r13_aarch64_cortex-a53.ipk" title="shadowsocks-libev-ss-redir_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-libev-ss-redir_3.3.5-r13_aarch64_cortex-a53.ipk</div><div class="size">46.4 KiB</div></a></div>
+<div class="entry"><a href="shadowsocks-libev-ss-rules_3.3.5-r13_aarch64_cortex-a53.ipk" title="shadowsocks-libev-ss-rules_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-libev-ss-rules_3.3.5-r13_aarch64_cortex-a53.ipk</div><div class="size">2.7 KiB</div></a></div>
+<div class="entry"><a href="shadowsocks-libev-ss-server_3.3.5-r13_aarch64_cortex-a53.ipk" title="shadowsocks-libev-ss-server_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-libev-ss-server_3.3.5-r13_aarch64_cortex-a53.ipk</div><div class="size">56.3 KiB</div></a></div>
+<div class="entry"><a href="shadowsocks-libev-ss-tunnel_3.3.5-r13_aarch64_cortex-a53.ipk" title="shadowsocks-libev-ss-tunnel_3.3.5-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-libev-ss-tunnel_3.3.5-r13_aarch64_cortex-a53.ipk</div><div class="size">44.5 KiB</div></a></div>
+<div class="entry"><a href="shadowsocks-rust-sslocal_1.25.0-r1_aarch64_cortex-a53.ipk" title="shadowsocks-rust-sslocal_1.25.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-rust-sslocal_1.25.0-r1_aarch64_cortex-a53.ipk</div><div class="size">3.7 MiB</div></a></div>
+<div class="entry"><a href="shadowsocks-rust-ssmanager_1.25.0-r1_aarch64_cortex-a53.ipk" title="shadowsocks-rust-ssmanager_1.25.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-rust-ssmanager_1.25.0-r1_aarch64_cortex-a53.ipk</div><div class="size">3.0 MiB</div></a></div>
+<div class="entry"><a href="shadowsocks-rust-ssserver_1.25.0-r1_aarch64_cortex-a53.ipk" title="shadowsocks-rust-ssserver_1.25.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-rust-ssserver_1.25.0-r1_aarch64_cortex-a53.ipk</div><div class="size">2.9 MiB</div></a></div>
+<div class="entry"><a href="shadowsocks-rust-ssservice_1.25.0-r1_aarch64_cortex-a53.ipk" title="shadowsocks-rust-ssservice_1.25.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-rust-ssservice_1.25.0-r1_aarch64_cortex-a53.ipk</div><div class="size">3.9 MiB</div></a></div>
+<div class="entry"><a href="shadowsocks-rust-ssurl_1.25.0-r1_aarch64_cortex-a53.ipk" title="shadowsocks-rust-ssurl_1.25.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocks-rust-ssurl_1.25.0-r1_aarch64_cortex-a53.ipk</div><div class="size">880.5 KiB</div></a></div>
+<div class="entry"><a href="shadowsocksr-libev-ssr-check_2.5.6-r13_aarch64_cortex-a53.ipk" title="shadowsocksr-libev-ssr-check_2.5.6-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocksr-libev-ssr-check_2.5.6-r13_aarch64_cortex-a53.ipk</div><div class="size">3.3 KiB</div></a></div>
+<div class="entry"><a href="shadowsocksr-libev-ssr-local_2.5.6-r13_aarch64_cortex-a53.ipk" title="shadowsocksr-libev-ssr-local_2.5.6-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocksr-libev-ssr-local_2.5.6-r13_aarch64_cortex-a53.ipk</div><div class="size">62.0 KiB</div></a></div>
+<div class="entry"><a href="shadowsocksr-libev-ssr-nat_2.5.6-r13_aarch64_cortex-a53.ipk" title="shadowsocksr-libev-ssr-nat_2.5.6-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocksr-libev-ssr-nat_2.5.6-r13_aarch64_cortex-a53.ipk</div><div class="size">2.9 KiB</div></a></div>
+<div class="entry"><a href="shadowsocksr-libev-ssr-redir_2.5.6-r13_aarch64_cortex-a53.ipk" title="shadowsocksr-libev-ssr-redir_2.5.6-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocksr-libev-ssr-redir_2.5.6-r13_aarch64_cortex-a53.ipk</div><div class="size">55.7 KiB</div></a></div>
+<div class="entry"><a href="shadowsocksr-libev-ssr-server_2.5.6-r13_aarch64_cortex-a53.ipk" title="shadowsocksr-libev-ssr-server_2.5.6-r13_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">shadowsocksr-libev-ssr-server_2.5.6-r13_aarch64_cortex-a53.ipk</div><div class="size">65.3 KiB</div></a></div>
+<div class="entry"><a href="simple-obfs-client_0.0.5-r3_aarch64_cortex-a53.ipk" title="simple-obfs-client_0.0.5-r3_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">simple-obfs-client_0.0.5-r3_aarch64_cortex-a53.ipk</div><div class="size">31.3 KiB</div></a></div>
+<div class="entry"><a href="simple-obfs-server_0.0.5-r3_aarch64_cortex-a53.ipk" title="simple-obfs-server_0.0.5-r3_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">simple-obfs-server_0.0.5-r3_aarch64_cortex-a53.ipk</div><div class="size">33.8 KiB</div></a></div>
+<div class="entry"><a href="sing-box-tiny_1.15.0_alpha16-r1_aarch64_cortex-a53.ipk" title="sing-box-tiny_1.15.0_alpha16-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">sing-box-tiny_1.15.0_alpha16-r1_aarch64_cortex-a53.ipk</div><div class="size">14.9 MiB</div></a></div>
+<div class="entry"><a href="sing-box_1.15.0_alpha16-r1_aarch64_cortex-a53.ipk" title="sing-box_1.15.0_alpha16-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">sing-box_1.15.0_alpha16-r1_aarch64_cortex-a53.ipk</div><div class="size">19.9 MiB</div></a></div>
+<div class="entry"><a href="tcping_0.3-r1_aarch64_cortex-a53.ipk" title="tcping_0.3-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">tcping_0.3-r1_aarch64_cortex-a53.ipk</div><div class="size">4.2 KiB</div></a></div>
+<div class="entry"><a href="v2ray-geoip_202611260018.1_all.ipk" title="v2ray-geoip_202611260018.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">v2ray-geoip_202611260018.1_all.ipk</div><div class="size">3.3 MiB</div></a></div>
+<div class="entry"><a href="v2ray-geosite_202611262204.1_all.ipk" title="v2ray-geosite_202611262204.1_all.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">v2ray-geosite_202611262204.1_all.ipk</div><div class="size">3.6 MiB</div></a></div>
+<div class="entry"><a href="v2ray-plugin_5.57.0-r1_aarch64_cortex-a53.ipk" title="v2ray-plugin_5.57.0-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">v2ray-plugin_5.57.0-r1_aarch64_cortex-a53.ipk</div><div class="size">6.0 MiB</div></a></div>
+<div class="entry"><a href="xray-core_26.11.9-r1_aarch64_cortex-a53.ipk" title="xray-core_26.11.9-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">xray-core_26.11.9-r1_aarch64_cortex-a53.ipk</div><div class="size">10.5 MiB</div></a></div>
+<div class="entry"><a href="xray-plugin_1.8.24-r1_aarch64_cortex-a53.ipk" title="xray-plugin_1.8.24-r1_aarch64_cortex-a53.ipk"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></svg><div class="name">xray-plugin_1.8.24-r1_aarch64_cortex-a53.ipk</div><div class="size">6.7 MiB</div></a></div>
+				</div>
+			</div>
+				
+			</main>
+		</div>
+	<footer>
+		<a rel="noopener noreferrer" href="https://github.com/MinimaxFlora/openwrt_helloworld" target="_blank">GitHub</a> |
+		Served by GitHub Pages
+	</footer>
+<script>// @license magnet:?xt=urn:btih:8e4f440f4c65981c5bf93c76d35135ba5064d8b7&dn=apache-2.0.txt Apache-2.0
+// Adapted from caddy's file server browser (modules/caddyhttp/fileserver/browse.html).
+// Caddy renders sorting/pagination on the server; here the same markup is
+// rendered statically and the sort links, filter and list/grid switch run in
+// the browser, so the page looks and behaves the same without a backend.
+const filterEl = document.getElementById('filter');
+const CARET_UP = 'M18 14l-6 -6l-6 6h12';
+const CARET_DOWN = 'M6 10l6 6l6 -6h-12';
+
+function isDirRow(row) {
+	return row.querySelector('td.size') === null;
+}
+
+function rowName(row) {
+	const el = row.querySelector('.name');
+	return el ? el.textContent.trim().toLowerCase() : '';
+}
+
+function rowSize(row) {
+	const el = row.querySelector('td.size');
+	return el ? Number(el.dataset.size || 0) : -1;
+}
+
+function rowTime(row) {
+	const el = row.querySelector('time');
+	return el ? el.getAttribute('datetime') || '' : '';
+}
+
+function applyFilter() {
+	if (!filterEl) return;
+	const q = filterEl.value.trim().toLowerCase();
+	document.querySelectorAll('tr.file').forEach(function (el) {
+		if (!q) {
+			el.style.display = '';
+			return;
+		}
+		const nameEl = el.querySelector('.name, .go-up');
+		const nameVal = nameEl ? nameEl.textContent.trim().toLowerCase() : '';
+		el.style.display = nameVal.indexOf(q) !== -1 ? '' : 'none';
+	});
+}
+
+function sortRows(sort, order) {
+	const tbody = document.querySelector('tbody');
+	if (!tbody) return;
+	const up = tbody.querySelector('tr.file .go-up');
+	const upRow = up ? up.closest('tr') : null;
+	const rows = Array.prototype.slice
+		.call(tbody.querySelectorAll('tr.file'))
+		.filter(function (r) { return r !== upRow; });
+	const sign = order === 'desc' ? -1 : 1;
+
+	rows.sort(function (a, b) {
+		const ad = isDirRow(a), bd = isDirRow(b);
+		if (sort !== 'name' && ad !== bd) return ad ? -1 : 1;
+		let r;
+		if (sort === 'size') {
+			r = rowSize(a) - rowSize(b);
+		} else if (sort === 'time') {
+			r = rowTime(a).localeCompare(rowTime(b));
+		} else {
+			r = rowName(a).localeCompare(rowName(b));
+		}
+		if (r === 0) r = rowName(a).localeCompare(rowName(b));
+		return r * sign;
+	});
+
+	rows.forEach(function (r) { tbody.appendChild(r); });
+	if (upRow) tbody.insertBefore(upRow, tbody.firstChild);
+}
+
+function moveCaret(th, sort, order) {
+	const caret = document.querySelector('thead a.icon');
+	if (!caret || !th) return;
+	th.insertBefore(caret, th.firstChild);
+	const next = order === 'desc' ? 'asc' : 'desc';
+	caret.setAttribute('href', '?sort=' + sort + '&order=' + next);
+	const path = caret.querySelector('path:last-of-type');
+	if (path) path.setAttribute('d', order === 'desc' ? CARET_DOWN : CARET_UP);
+}
+
+function initPage() {
+	if (filterEl && !filterEl.value) {
+		const p = new URL(window.location.href).searchParams.get('filter');
+		if (p) filterEl.value = p;
+	}
+	applyFilter();
+
+	let largest = 0;
+	document.querySelectorAll('.size').forEach(function (el) {
+		largest = Math.max(largest, Number(el.dataset.size || 0));
+	});
+	document.querySelectorAll('.size').forEach(function (el) {
+		const size = Number(el.dataset.size || 0);
+		const bar = el.querySelector('.sizebar-bar');
+		if (bar && largest > 0) bar.style.width = (size / largest) * 100 + '%';
+	});
+
+	const qs = new URL(window.location.href).searchParams;
+	if (qs.get('layout') === 'grid') setLayout('grid');
+
+	document.querySelectorAll('time').forEach(function (el) {
+		const d = new Date(el.getAttribute('datetime'));
+		if (!isNaN(d)) el.textContent = d.toLocaleString();
+	});
+}
+
+function setLayout(mode) {
+	const listing = document.getElementById('listing');
+	if (!listing) return;
+	if (mode === 'grid') {
+		listing.classList.add('grid');
+		document.getElementById('layout-grid')?.classList.add('current');
+		document.getElementById('layout-list')?.classList.remove('current');
+	} else {
+		listing.classList.remove('grid');
+		document.getElementById('layout-list')?.classList.add('current');
+		document.getElementById('layout-grid')?.classList.remove('current');
+	}
+	try {
+		const qs = new URLSearchParams(window.location.search);
+		if (mode === 'grid') qs.set('layout', 'grid');
+		else qs.delete('layout');
+		const s = qs.toString();
+		window.history.replaceState(null, '', window.location.pathname + (s ? '?' + s : ''));
+	} catch (e) {}
+}
+
+filterEl?.addEventListener('keyup', applyFilter);
+
+document.querySelectorAll('thead a[href^="?sort="]').forEach(function (a) {
+	a.addEventListener('click', function (e) {
+		e.preventDefault();
+		const p = new URLSearchParams(a.getAttribute('href').slice(1));
+		const sort = p.get('sort') || 'name';
+		const order = p.get('order') || 'asc';
+		sortRows(sort, order);
+		moveCaret(a.closest('th'), sort, order);
+		try {
+			const qs = new URLSearchParams(window.location.search);
+			qs.set('sort', sort);
+			qs.set('order', order);
+			window.history.replaceState(null, '', window.location.pathname + '?' + qs.toString());
+		} catch (err) {}
+	});
+});
+
+document.getElementById('layout-list')?.addEventListener('click', function (e) {
+	e.preventDefault();
+	setLayout('list');
+});
+document.getElementById('layout-grid')?.addEventListener('click', function (e) {
+	e.preventDefault();
+	setLayout('grid');
+});
+window.addEventListener('load', initPage);
+// @license-end
+</script>
+	</body>
+</html>

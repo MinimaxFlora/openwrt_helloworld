@@ -1,0 +1,1465 @@
+Package: 3proxy-lib-pam
+Version: 0.9.5-r5
+Depends: libc, 3proxy, libpam
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 20480
+Filename: 3proxy-lib-pam_0.9.5-r5_x86_64.ipk
+Size: 2724
+SHA256sum: 6fea25a8f5cbca088c8027e9d9f83e96d884399cd52d3bc19530fd280c41a45e
+Description:  3Proxy shared library - pam.
+ 
+
+Package: 3proxy-lib-pcre
+Version: 0.9.5-r5
+Depends: libc, 3proxy
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 143360
+Filename: 3proxy-lib-pcre_0.9.5-r5_x86_64.ipk
+Size: 63184
+SHA256sum: 60828cd77d6df7762bc138dec2057c5b414bd307e00fbf576551f69d831d4d5a
+Description:  3Proxy shared library - pcre.
+ This filtering plugin can be used to create matching and replace rules with regular expressions for client's request
+
+Package: 3proxy-lib-ssl
+Version: 0.9.5-r5
+Depends: libc, 3proxy, libopenssl3
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 40960
+Filename: 3proxy-lib-ssl_0.9.5-r5_x86_64.ipk
+Size: 11506
+SHA256sum: 93541a0187b9fa9c60d3b61ac92684e6fd7322a26eb92826802df98539a959b3
+Description:  3Proxy shared library - ssl.
+ This plugin can be used to decrypt and manupulate SSL/TLS traffic.
+
+Package: 3proxy-lib-strings
+Version: 0.9.5-r5
+Depends: libc, 3proxy
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 20480
+Filename: 3proxy-lib-strings_0.9.5-r5_x86_64.ipk
+Size: 3976
+SHA256sum: cdc5cbb61c3a05979104b91dd976409aaf36ebc76744954a594d926deaab12d2
+Description:  3Proxy shared library - strings.
+ Allows to change replies of HTTP proxy server.
+
+Package: 3proxy-lib-traffic
+Version: 0.9.5-r5
+Depends: libc, 3proxy
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 20480
+Filename: 3proxy-lib-traffic_0.9.5-r5_x86_64.ipk
+Size: 4242
+SHA256sum: f853c0243a9eb4b97cc2d61049f37c69ee2d5b1fa7a63ee02bad632ce8fe6072
+Description:  3Proxy shared library - traffic.
+ This plugin attempts to correct 3proxy computations to approximate network or link level traffic by using either fixed coefficients by port number or attempting to predict number and sizes of network packets.
+
+Package: 3proxy-lib-transparent
+Version: 0.9.5-r5
+Depends: libc, 3proxy
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 20480
+Filename: 3proxy-lib-transparent_0.9.5-r5_x86_64.ipk
+Size: 2499
+SHA256sum: 678ee5839c266a5dab775d0f0e531d325054e0ef04d4c8aa67ce45049c6a67af
+Description:  3Proxy shared library - transparent.
+ This plugin can be used to implement 3proxy transparently for client for any TCP-based protocols.
+
+Package: 3proxy-mod-ftppr
+Version: 0.9.5-r5
+Depends: libc
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 71680
+Filename: 3proxy-mod-ftppr_0.9.5-r5_x86_64.ipk
+Size: 26987
+SHA256sum: 15a8c0a20fee1f56e7c16e5435f46cf3f3f1ecb353ab9832e0e576ec5dbd8935
+Description:  3Proxy standalone module - ftppr.
+ This module can be used as a standalone program.
+
+Package: 3proxy-mod-mycrypt
+Version: 0.9.5-r5
+Depends: libc
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 30720
+Filename: 3proxy-mod-mycrypt_0.9.5-r5_x86_64.ipk
+Size: 8007
+SHA256sum: de4adc4c7bf4f4f0aac95d9bce7ddff6d0f4948abf76a1cd24ae2b1fbc188e48
+Description:  3Proxy standalone module - mycrypt.
+ This module can be used as a standalone program.
+
+Package: 3proxy-mod-pop3p
+Version: 0.9.5-r5
+Depends: libc
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 61440
+Filename: 3proxy-mod-pop3p_0.9.5-r5_x86_64.ipk
+Size: 23466
+SHA256sum: 303ff199305ef94fe311cbce3896195fd09279c4c6e241fb75f744407e4c1222
+Description:  3Proxy standalone module - pop3p.
+ This module can be used as a standalone program.
+
+Package: 3proxy-mod-proxy
+Version: 0.9.5-r5
+Depends: libc
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 81920
+Filename: 3proxy-mod-proxy_0.9.5-r5_x86_64.ipk
+Size: 34703
+SHA256sum: d226f4d829181132416ce829643266b2fd86b391630796777d7a929b3b9c92c7
+Description:  3Proxy standalone module - proxy.
+ This module can be used as a standalone program.
+
+Package: 3proxy-mod-smtpp
+Version: 0.9.5-r5
+Depends: libc
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 71680
+Filename: 3proxy-mod-smtpp_0.9.5-r5_x86_64.ipk
+Size: 25842
+SHA256sum: b64cf812b2ad6712c83c37770d1bb34c23d2e5c36682b2db7f33bc6bd89e0310
+Description:  3Proxy standalone module - smtpp.
+ This module can be used as a standalone program.
+
+Package: 3proxy-mod-socks
+Version: 0.9.5-r5
+Depends: libc
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 71680
+Filename: 3proxy-mod-socks_0.9.5-r5_x86_64.ipk
+Size: 26576
+SHA256sum: 63c5160fccd68e139d7d074926193001065c7c94fe12f578cb56f97857314215
+Description:  3Proxy standalone module - socks.
+ This module can be used as a standalone program.
+
+Package: 3proxy-mod-tcppm
+Version: 0.9.5-r5
+Depends: libc
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 61440
+Filename: 3proxy-mod-tcppm_0.9.5-r5_x86_64.ipk
+Size: 22991
+SHA256sum: eda3e2dad9c01f4607b25b05096a3668452683ba3cffdb55b6278f1971c5e167
+Description:  3Proxy standalone module - tcppm.
+ This module can be used as a standalone program.
+
+Package: 3proxy-mod-tlspr
+Version: 0.9.5-r5
+Depends: libc
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 61440
+Filename: 3proxy-mod-tlspr_0.9.5-r5_x86_64.ipk
+Size: 25094
+SHA256sum: b5af1961616579c5c0fa2d987bd154ef50c11c045701ad18127f61ab09381665
+Description:  3Proxy standalone module - tlspr.
+ This module can be used as a standalone program.
+
+Package: 3proxy-mod-udppm
+Version: 0.9.5-r5
+Depends: libc
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 61440
+Filename: 3proxy-mod-udppm_0.9.5-r5_x86_64.ipk
+Size: 23442
+SHA256sum: 06647c88580fc85d6436798647d1d165c4a04724943add34c75a9232aed07b45
+Description:  3Proxy standalone module - udppm.
+ This module can be used as a standalone program.
+
+Package: 3proxy
+Version: 0.9.5-r5
+Depends: libc
+Source: /feed/helloworld/3proxy
+SourceName: 3proxy
+License: 3proxy Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later
+LicenseFiles: copying
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://3proxy.ru/
+CPE-ID: cpe:/a:3proxy:3proxy
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 235520
+Filename: 3proxy_0.9.5-r5_x86_64.ipk
+Size: 104479
+SHA256sum: f737dc137b3eb76b1c0e867ecc56c27976a617a09f5ac3f2538b1ed6da47505c
+Description:  3Proxy tiny free proxy server is really tiny cross-platform (Win32/Win64&Unix)
+ freeware proxy servers set. It includes HTTP proxy with HTTPS and FTP support,
+ SOCKSv4/SOCKSv4.5/SOCKSv5 proxy (socks/socks.exe), POP3 proxy, SMTP proxy,
+ AIM/ICQ proxy (icqpr/icqpr.exe), MSN messenger / Live messenger proxy
+ (msnpr/msnpr.exe), FTP proxy, caching DNS proxy, TCP and UDP portmappers.
+ 
+ You can use every proxy as a standalone program (socks, proxy, tcppm, udppm,
+ pop3p) or use combined program (3proxy). Combined proxy additionally supports
+ features like access control, bandwidth limiting, limiting daily/weekly/monthly
+ traffic amount, proxy chaining, log rotation, syslog and ODBC logging, etc.
+ 
+ It's created to be small, simple and yet very functional.
+
+Package: chinadns-ng
+Version: 2025.08.09-r1
+Depends: libc
+Source: /feed/helloworld/chinadns-ng
+SourceName: chinadns-ng
+License: AGPL-3.0-only
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/zfl9/chinadns-ng
+Maintainer: sbwml <admin@cooluc.com>
+Architecture: x86_64
+Installed-Size: 624640
+Filename: chinadns-ng_2025.08.09-r1_x86_64.ipk
+Size: 286291
+SHA256sum: 9e04ee45daab1fcf6ac970f2d1caf5aebc24f8bea5f71adf42181754cc49114f
+Description:  ChinaDNS next generation, refactoring with epoll and ipset.
+
+Package: dae
+Version: 2026.12.02~7b62ec4-r1
+Depends: libc, ca-bundle, kmod-sched-core, kmod-sched-bpf, kmod-veth, v2ray-geoip, v2ray-geosite
+Source: /feed/helloworld/dae
+SourceName: dae
+License: AGPL-3.0-only
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/olicesx/dae
+Maintainer: QiuSimons <https://github.com/QiuSimons>
+Architecture: x86_64
+Installed-Size: 38103040
+Filename: dae_2026.12.02~7b62ec4-r1_x86_64.ipk
+Size: 14244690
+SHA256sum: 5f8f16b2a09f3a6db601bcd6e6ec9c662b4fce91dbc5b0135b97f6c9663767f9
+Description:  kdae (olicesx/dae, kdae branch) is an eBPF transparent proxy engine with native API support.
+ Firmware kernels need CONFIG_KERNEL_CGROUP_BPF=y, CONFIG_KERNEL_BPF_EVENTS=y,
+ CONFIG_KERNEL_KPROBES=y, CONFIG_KERNEL_KPROBE_EVENTS=y and CONFIG_KERNEL_DEBUG_INFO_BTF=y
+ (or select DAE_USE_VMLINUX_BTF). The package installs the prebuilt core built by
+ dae/build_dae_core.sh.
+
+Package: dns2socks-rust
+Version: 0.2.6-r1
+Depends: libc
+Source: /feed/helloworld/dns2socks-rust
+SourceName: dns2socks-rust
+License: MIT
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/tun2proxy/dns2socks.git
+Maintainer: Zxlhhyccc <zxlhhyccc@gmail.com>
+Architecture: x86_64
+Installed-Size: 2252800
+Filename: dns2socks-rust_0.2.6-r1_x86_64.ipk
+Size: 1031928
+SHA256sum: 7914a834696dcdae7b42ffc89bd69e81ccbe50ccdbf76bed066984ca79e70c61
+Description:  This is a DNS server that forwards DNS requests to a SOCKS5 server.
+
+Package: dns2socks
+Version: 2.1-r3
+Depends: libc, libpthread
+Source: /feed/helloworld/dns2socks
+SourceName: dns2socks
+License: BSD-3-Clause
+Section: net
+SourceDateEpoch: 1796379403
+URL: http://dns2socks.sourceforge.net/
+Maintainer: ghostmaker
+Architecture: x86_64
+Installed-Size: 40960
+Filename: dns2socks_2.1-r3_x86_64.ipk
+Size: 11132
+SHA256sum: 42f90b9da90863023b44401dcebf73df73602af28414fb2a17364490def887f2
+Description:  This is a command line utility to resolve DNS requests via
+ a SOCKS tunnel like Tor or a HTTP proxy.
+
+Package: dns2tcp
+Version: 1.1.2-r3
+Depends: libc
+Source: /feed/helloworld/dns2tcp
+SourceName: dns2tcp
+License: AGPL-3.0-only
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/zfl9/dns2tcp
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 40960
+Filename: dns2tcp_1.1.2-r3_x86_64.ipk
+Size: 12061
+SHA256sum: c166b3694581fc0959b359c826f4bd761da0b3affa5b43fa04e7785c6038d001
+Description:  utility to convert dns query from udp to tcp
+
+Package: geoview
+Version: 0.2.9-r1
+Depends: libc
+Source: /feed/helloworld/geoview
+SourceName: geoview
+License: Apache-2.0
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/snowie2000/geoview
+Maintainer: snowie2000
+Architecture: x86_64
+Installed-Size: 8345600
+Filename: geoview_0.2.9-r1_x86_64.ipk
+Size: 3335628
+SHA256sum: 3050dbd32e8b1d1416e3d72e19893f99c1767bcd2b793f1a8d9b8641b88df9b6
+Description:  geoview is a handy tool to extract useful information from geo* files.
+
+Package: honk
+Version: 2026.12.01~8b0687b-r1
+Depends: libc, ca-bundle, kmod-sched-core, kmod-sched-bpf, kmod-veth, kmod-nft-queue, v2ray-geoip, v2ray-geosite
+Source: /feed/helloworld/honk
+SourceName: honk
+License: AGPL-3.0-only
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/daeuniverse/honk
+Maintainer: QiuSimons <https://github.com/QiuSimons>
+Architecture: x86_64
+Installed-Size: 31313920
+Filename: honk_2026.12.01~8b0687b-r1_x86_64.ipk
+Size: 13644932
+SHA256sum: cf3ad20a1b51f24e49f3027dcb20e3d05bdf4ccf1e09d5fe4f11df31722d131d
+Description:  honk is an eBPF transparent proxy core with a native API and dae-compatible syntax.
+ The package installs /usr/bin/honk-core for luci-app-daeuniverse.
+
+Package: hysteria
+Version: 2.14.0-r1
+Depends: libc, ca-bundle
+Source: /feed/helloworld/hysteria
+SourceName: hysteria
+License: MIT
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/apernet/hysteria
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 25630720
+Filename: hysteria_2.14.0-r1_x86_64.ipk
+Size: 9574657
+SHA256sum: 96d81691c1c7b98de146879c6e053537c31559a0a2c797107c5b3fd0cc0099a6
+Description:  Hysteria is a feature-packed network utility optimized for networks
+ of poor quality (e.g. satellite connections, congested public Wi-Fi,
+ connecting from China to servers abroad) powered by a custom version
+ of QUIC protocol.
+
+Package: ipt2socks
+Version: 1.1.4-r3
+Depends: libc, libpthread
+Source: /feed/helloworld/ipt2socks
+SourceName: ipt2socks
+License: AGPL-3.0
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/zfl9/ipt2socks
+Architecture: x86_64
+Installed-Size: 81920
+Filename: ipt2socks_1.1.4-r3_x86_64.ipk
+Size: 27261
+SHA256sum: b21310f6cd7ac09172ae35dc4d0fc0a4592ed47ec4aaf003aa213382f9fc5126
+Description:  Utility for converting iptables (redirect/tproxy) to socks5.
+
+Package: lua-neturl
+Version: 1.2.1-r1
+Depends: libc, lua
+Source: /feed/helloworld/lua-neturl
+SourceName: neturl
+License: MIT
+Section: lang
+SourceDateEpoch: 1796379403
+URL: https://github.com/golgote/neturl
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: all
+Installed-Size: 20480
+Filename: lua-neturl_1.2.1-r1_all.ipk
+Size: 5336
+SHA256sum: 22132d3e439f1ee8df3cafb5a7b588bb7fdcea8832592fa9deb9ed6df314db91
+Description:  This small Lua library provides a few functions to parse URL with
+ querystring and build new URL easily.
+
+Package: luci-app-daeuniverse
+Version: 2.0.0-r4
+Depends: libc, luci-base, unzip, honk, dae
+Source: /feed/helloworld/luci-app-daeuniverse
+SourceName: luci-app-daeuniverse
+Section: luci
+SourceDateEpoch: 1796379403
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 4167680
+Filename: luci-app-daeuniverse_2.0.0-r4_all.ipk
+Size: 1428276
+SHA256sum: 830e0c2e16379ee3a7a2e85cf186d136d9ae3275a13072a0f77f57726688afaf
+Description:  LuCI support for DAE Universe (honk / dae)
+
+Package: luci-app-fchomo
+Version: 26.338.37003~794bcd1
+Depends: libc, mihomo, ca-bundle, firewall4, kmod-inet-diag, kmod-nft-tproxy, ip-full, yq, wget-ssl, coreutils-timeout
+Source: /feed/helloworld/luci-app-fchomo
+SourceName: luci-app-fchomo
+Section: luci
+SourceDateEpoch: 1796379403
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 737280
+Filename: luci-app-fchomo_26.338.37003~794bcd1_all.ipk
+Size: 304675
+SHA256sum: cc77c6d5a79b1e98bddd19398fbc13b8300f9d3151f014f1cfeaec00422be34f
+Description:  FullCombo Shark! supplies flexible customization of mihomo on OpenWrt.
+
+Package: luci-app-homeproxy
+Version: 20261130-r1
+Depends: sing-box (>=1.15.0_alpha13-r2), libc, luci-base, sing-box, firewall4, kmod-tun, kmod-nft-queue, curl, flock, unzip, ucode-mod-digest, ucode-mod-math, ucode-mod-uloop
+Source: /feed/helloworld/luci-app-homeproxy
+SourceName: luci-app-homeproxy
+Section: luci
+SourceDateEpoch: 1796379403
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 8652800
+Filename: luci-app-homeproxy_20261130-r1_all.ipk
+Size: 6885166
+SHA256sum: 7f47cef0496292fead95607ab09ead20a128a156d0d46a8c1e4477e3a7b28284
+Description:  The modern ImmortalWRT proxy platform for ARM64/AMD64. Powered by Sing-Box/TUN/AI Edition
+
+Package: luci-app-momo
+Version: 1.2.2-r1
+Depends: libc, luci-base, momo
+Source: /feed/helloworld/luci-app-momo
+SourceName: luci-app-momo
+Section: luci
+SourceDateEpoch: 1796379403
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 51200
+Filename: luci-app-momo_1.2.2-r1_all.ipk
+Size: 8283
+SHA256sum: 381b7be283929cf09e4f59e5f3a483f58602df6168c3962f8c7dcc1731db0d68
+Description:  LuCI Support for momo
+
+Package: luci-app-nikki
+Version: 1.26.2-r1
+Depends: libc, luci-base, nikki
+Source: /feed/helloworld/luci-app-nikki
+SourceName: luci-app-nikki
+Section: luci
+SourceDateEpoch: 1796379403
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 61440
+Filename: luci-app-nikki_1.26.2-r1_all.ipk
+Size: 10866
+SHA256sum: 9c554d691ce027ed06d72d26e17dc73ddd4e0e2ed228b7f684d1931049f89269
+Description:  LuCI Support for nikki
+
+Package: luci-app-openclash
+Version: 0.48.002
+Depends: libc, dnsmasq-full, bash, curl, ca-bundle, ip-full, ruby, ruby-yaml, kmod-tun, unzip
+Source: /feed/helloworld/luci-app-openclash
+SourceName: luci-app-openclash
+Section: opt
+SourceDateEpoch: 1796379403
+Maintainer: vernesong
+Architecture: all
+Installed-Size: 23326720
+Filename: luci-app-openclash_0.48.002_all.ipk
+Size: 8339304
+SHA256sum: 49b2a3d2ed55d92b4952ab9e2ec738b62821b0a2553f478a30db092bb4d7c470
+Description:  A LuCI support for clash
+
+Package: luci-app-passwall2
+Version: 26.12.1-r1
+Depends: libc, coreutils, coreutils-base64, coreutils-nohup, coreutils-timeout, curl, ip-full, libuci-lua, lua, luci-compat, luci-lib-jsonc, lyaml, resolveip, tcping, geoview, v2ray-geoip, v2ray-geosite, unzip, luci-lua-runtime
+Source: /feed/helloworld/luci-app-passwall2
+SourceName: luci-app-passwall2
+Section: luci
+SourceDateEpoch: 1796379403
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 1515520
+Filename: luci-app-passwall2_26.12.1-r1_all.ipk
+Size: 384869
+SHA256sum: 5fdadcaf36780c880ea56ec10135c8de06727fabefcd5efb3b7c8f90111f6f25
+Description:  LuCI support for PassWall 2
+
+Package: luci-app-passwall
+Version: 26.12.1-r1
+Depends: libc, coreutils, coreutils-base64, coreutils-nohup, coreutils-timeout, curl, chinadns-ng, dns2socks, dnsmasq-full, ip-full, libuci-lua, lua, luci-compat, luci-lib-jsonc, microsocks, resolveip, tcping, lyaml, luci-lua-runtime
+Source: /feed/helloworld/luci-app-passwall
+SourceName: luci-app-passwall
+Section: luci
+SourceDateEpoch: 1796379403
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 3297280
+Filename: luci-app-passwall_26.12.1-r1_all.ipk
+Size: 878093
+SHA256sum: 323fd9d3c9b5127fc163309632413c353222b2cca35cb19481c9ec4f4de62a0d
+Description:  LuCI support for PassWall
+
+Package: luci-app-ssr-plus
+Version: 198-r5
+Depends: libc, libuci-lua, lua, luci-compat, dns2tcp, dnsmasq-full, ip-full, lua-neturl, microsocks, ipt2socks, lyaml, resolveip, curl, nping, coreutils, coreutils-timeout, idn2, 3proxy, mihomo, v2ray-geoip, v2ray-geoip, v2ray-geosite, xray-core, luci-lua-runtime
+Source: /feed/helloworld/luci-app-ssr-plus
+SourceName: luci-app-ssr-plus
+Section: luci
+SourceDateEpoch: 1796379403
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 2560000
+Filename: luci-app-ssr-plus_198-r5_all.ipk
+Size: 519192
+SHA256sum: 384b622e57edf4ed29570d939f460e5c6801c0ead53db644c979bdb8234d735e
+Description:  LuCI support for SSR-Plus (Multi-protocol Proxy)
+
+Package: luci-i18n-daeuniverse-zh-cn
+Version: 26.338.37003~794bcd1
+Depends: libc, luci-app-daeuniverse
+Source: /feed/helloworld/luci-app-daeuniverse
+SourceName: luci-app-daeuniverse
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 20480
+Filename: luci-i18n-daeuniverse-zh-cn_26.338.37003~794bcd1_all.ipk
+Size: 5215
+SHA256sum: 3b50fd0a02a50085325f50813e770b568d841ab46cf6d37c76df4d984092dae4
+Description:  Translation for luci-app-daeuniverse - 简体中文 (Simplified Chinese)
+
+Package: luci-i18n-fchomo-zh-cn
+Version: 26.338.37003~794bcd1
+Depends: libc, luci-app-fchomo
+Source: /feed/helloworld/luci-app-fchomo
+SourceName: luci-app-fchomo
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 40960
+Filename: luci-i18n-fchomo-zh-cn_26.338.37003~794bcd1_all.ipk
+Size: 17102
+SHA256sum: acca92ee9eeaae1c308884f950238f4d93773627a7b7dba3b22c4a7b3154612f
+Description:  Translation for luci-app-fchomo - 简体中文 (Simplified Chinese)
+
+Package: luci-i18n-fchomo-zh-tw
+Version: 26.338.37003~794bcd1
+Depends: libc, luci-app-fchomo
+Source: /feed/helloworld/luci-app-fchomo
+SourceName: luci-app-fchomo
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 40960
+Filename: luci-i18n-fchomo-zh-tw_26.338.37003~794bcd1_all.ipk
+Size: 17268
+SHA256sum: 7f523514b195bdaeb6a40cc23bdd9900c979c1d2d9e0f4a2fc313d824b76cf7b
+Description:  Translation for luci-app-fchomo - 正體中文 (Traditional Chinese)
+
+Package: luci-i18n-homeproxy-zh-cn
+Version: 20261130-r1
+Depends: libc, luci-app-homeproxy
+Source: /feed/helloworld/luci-app-homeproxy
+SourceName: luci-app-homeproxy
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 30720
+Filename: luci-i18n-homeproxy-zh-cn_20261130-r1_all.ipk
+Size: 11828
+SHA256sum: 756a601e01063802ae7d174c4094eca6edfde577b055f58a98d493b2b9a14ae3
+Description:  Translation for luci-app-homeproxy - 简体中文 (Simplified Chinese)
+
+Package: luci-i18n-momo-zh-cn
+Version: 26.338.37003~794bcd1
+Depends: libc, luci-app-momo
+Source: /feed/helloworld/luci-app-momo
+SourceName: luci-app-momo
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 20480
+Filename: luci-i18n-momo-zh-cn_26.338.37003~794bcd1_all.ipk
+Size: 3566
+SHA256sum: e32897f5b646ace48fda3532508d2586fd714fd227cf71d06662b32c31e0514e
+Description:  Translation for luci-app-momo - 简体中文 (Simplified Chinese)
+
+Package: luci-i18n-nikki-ru
+Version: 26.338.37003~794bcd1
+Depends: libc, luci-app-nikki
+Source: /feed/helloworld/luci-app-nikki
+SourceName: luci-app-nikki
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 20480
+Filename: luci-i18n-nikki-ru_26.338.37003~794bcd1_all.ipk
+Size: 5756
+SHA256sum: cff3e25efe9f65c3e9e6e26dac9d6cb9176cdb2c8edf604acb03c5b2f5b0bcbb
+Description:  Translation for luci-app-nikki - Русский (Russian)
+
+Package: luci-i18n-nikki-zh-cn
+Version: 26.338.37003~794bcd1
+Depends: libc, luci-app-nikki
+Source: /feed/helloworld/luci-app-nikki
+SourceName: luci-app-nikki
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 20480
+Filename: luci-i18n-nikki-zh-cn_26.338.37003~794bcd1_all.ipk
+Size: 5274
+SHA256sum: 5c07bd2b9aaf8d177782cc83dfeb509a9f26fb3e745dc6d25aec461b958f1b38
+Description:  Translation for luci-app-nikki - 简体中文 (Simplified Chinese)
+
+Package: luci-i18n-nikki-zh-tw
+Version: 26.338.37003~794bcd1
+Depends: libc, luci-app-nikki
+Source: /feed/helloworld/luci-app-nikki
+SourceName: luci-app-nikki
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 20480
+Filename: luci-i18n-nikki-zh-tw_26.338.37003~794bcd1_all.ipk
+Size: 5290
+SHA256sum: 9407ada0129f73e66610ae663d6a8ea68516bb8a4dc01e6f016be423aeb0a8e4
+Description:  Translation for luci-app-nikki - 正體中文 (Traditional Chinese)
+
+Package: luci-i18n-passwall-zh-cn
+Version: 26.12.1
+Depends: libc, luci-app-passwall
+Source: /feed/helloworld/luci-app-passwall
+SourceName: luci-app-passwall
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 51200
+Filename: luci-i18n-passwall-zh-cn_26.12.1_all.ipk
+Size: 17623
+SHA256sum: 9ba53b9691dd093f2f154dd31d252c4c6dc64e1f5114109ec01abcde6291b83e
+Description:  Translation for luci-app-passwall - 简体中文 (Simplified Chinese)
+
+Package: luci-i18n-passwall2-fa
+Version: 26.12.1
+Depends: libc, luci-app-passwall2
+Source: /feed/helloworld/luci-app-passwall2
+SourceName: luci-app-passwall2
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 81920
+Filename: luci-i18n-passwall2-fa_26.12.1_all.ipk
+Size: 24935
+SHA256sum: 79274c693f4f05135d9befd3b144aeeb9c6d009f63869f19b1859a92df10de86
+Description:  Translation for luci-app-passwall2 - Farsi (Persian)
+
+Package: luci-i18n-passwall2-ru
+Version: 26.12.1
+Depends: libc, luci-app-passwall2
+Source: /feed/helloworld/luci-app-passwall2
+SourceName: luci-app-passwall2
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 92160
+Filename: luci-i18n-passwall2-ru_26.12.1_all.ipk
+Size: 26085
+SHA256sum: 4c2468403316e1400d3e1785bcc7c605897910fa9510b41c8ed203614bf1c8cd
+Description:  Translation for luci-app-passwall2 - Русский (Russian)
+
+Package: luci-i18n-passwall2-zh-cn
+Version: 26.12.1
+Depends: libc, luci-app-passwall2
+Source: /feed/helloworld/luci-app-passwall2
+SourceName: luci-app-passwall2
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 61440
+Filename: luci-i18n-passwall2-zh-cn_26.12.1_all.ipk
+Size: 21777
+SHA256sum: 320d86036418f079e8910f5e3b350110ae8c511c1b992d0199d7fa8f30ac74cf
+Description:  Translation for luci-app-passwall2 - 简体中文 (Simplified Chinese)
+
+Package: luci-i18n-passwall2-zh-tw
+Version: 26.12.1
+Depends: libc, luci-app-passwall2
+Source: /feed/helloworld/luci-app-passwall2
+SourceName: luci-app-passwall2
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 61440
+Filename: luci-i18n-passwall2-zh-tw_26.12.1_all.ipk
+Size: 22040
+SHA256sum: 2419245db1a8293a6cf95d5e80b853c0fa2e151e168abcfc93887f60156f2910
+Description:  Translation for luci-app-passwall2 - 正體中文 (Traditional Chinese)
+
+Package: luci-i18n-ssr-plus-zh-cn
+Version: 26.338.37003~794bcd1
+Depends: libc, luci-app-ssr-plus
+Source: /feed/helloworld/luci-app-ssr-plus
+SourceName: luci-app-ssr-plus
+Section: luci
+SourceDateEpoch: 1796379403
+Architecture: all
+Installed-Size: 40960
+Filename: luci-i18n-ssr-plus-zh-cn_26.338.37003~794bcd1_all.ipk
+Size: 14853
+SHA256sum: 0ce819749b0e041a81a1b4341b82b407a9ec1503406cd8f833add8f43aed213e
+Description:  Translation for luci-app-ssr-plus - 简体中文 (Simplified Chinese)
+
+Package: microsocks
+Version: 1.0.5-r2
+Depends: libc, libpthread
+Source: /feed/helloworld/microsocks
+SourceName: microsocks
+License: MIT
+LicenseFiles: COPYING
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/rofl0r/microsocks
+Maintainer: lean
+Architecture: x86_64
+Installed-Size: 30720
+Filename: microsocks_1.0.5-r2_x86_64.ipk
+Size: 6736
+SHA256sum: 3f64a258fe1cae1fc246eff09b195fa74d4501af146dd0ad72d29e2a19d9e54b
+Description:  A SOCKS5 service that you can run on your remote boxes to tunnel connections
+ through them, if for some reason SSH doesn't cut it for you.
+ This version supports forwarding rules.
+
+Package: mihomo
+Version: 1.19.34-r1
+Depends: libc
+Alternatives: 100:/usr/bin/mihomo:/usr/libexec/mihomo-core
+Source: /feed/helloworld/mihomo
+SourceName: mihomo
+License: GPL-2.0
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://wiki.metacubex.one
+Maintainer: Anya Lin <hukk1996@gmail.com>
+Architecture: x86_64
+Installed-Size: 61173760
+Filename: mihomo_1.19.34-r1_x86_64.ipk
+Size: 22639931
+SHA256sum: 5ea88b91d185961988ee4eae526df819543fe55a4b3373d03acfa3f26cf10d94
+Description:  Another Mihomo Kernel.
+
+Package: momo
+Version: 2026.10.14-r1
+Depends: libc, ca-bundle, curl, firewall4, ip-full, kmod-inet-diag, kmod-nft-socket, kmod-nft-tproxy, kmod-tun, kmod-dummy, sing-box
+Source: /feed/helloworld/momo
+SourceName: momo
+License: GPL-3.0+
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/nikkinikki-org
+Maintainer: Joseph Mory <morytyann@gmail.com>
+Architecture: x86_64
+Installed-Size: 286720
+Filename: momo_2026.10.14-r1_x86_64.ipk
+Size: 49792
+SHA256sum: a52a109402e8d8e582543b1c3a181c0a0e3a9e54f75e3c0eddebe5bf34f369f2
+Description:  Transparent Proxy with sing-box on OpenWrt.
+
+Package: naiveproxy
+Version: 154.0.8037.49-r5
+Depends: libc, libatomic1
+Source: /feed/helloworld/naiveproxy
+SourceName: naiveproxy
+License: BSD 3-Clause
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/klzgrad/naiveproxy
+Maintainer: sbwml <admin@cooluc.com>
+Architecture: x86_64
+Installed-Size: 8724480
+Filename: naiveproxy_154.0.8037.49-r5_x86_64.ipk
+Size: 4195556
+SHA256sum: 2b693a09351b7184ac066ac95d65077ab58a13ea55f8fbb987eb8c8427fce4e0
+Description:  NaïveProxy uses Chrome's network stack to camouflage traffic with strong
+ censorship resistance and low detectability. Reusing Chrome's stack also
+ ensures best practices in performance and security.
+
+Package: nikki
+Version: 2026.10.10-r1
+Depends: libc, ca-bundle, curl, yq, firewall4, ip-full, kmod-inet-diag, kmod-nft-socket, kmod-nft-tproxy, kmod-tun, kmod-dummy, mihomo
+Source: /feed/helloworld/nikki
+SourceName: nikki
+License: GPL3.0+
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/nikkinikki-org
+Maintainer: Joseph Mory <morytyann@gmail.com>
+Architecture: x86_64
+Installed-Size: 307200
+Filename: nikki_2026.10.10-r1_x86_64.ipk
+Size: 53274
+SHA256sum: f61f50e8ddb2168b88c6537ee815f886044ed1f1b9b59794402d559a186a7259
+Description:  Transparent Proxy with Mihomo on OpenWrt.
+
+Package: redsocks2
+Version: 0.72-r1
+Depends: libc, libevent2-7, libopenssl3
+Source: /feed/helloworld/redsocks2
+SourceName: redsocks2
+License: Apache-2.0
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/semigodking/redsocks
+Maintainer: semigodking <semigodking@gmail.com>
+Architecture: x86_64
+Installed-Size: 133120
+Filename: redsocks2_0.72-r1_x86_64.ipk
+Size: 59608
+SHA256sum: 32ad79ca14d7cdafb155a5cda19805d8f38d3be085be4ee7d42f5179c0de107f
+Description:  This is a modified version of original redsocks. The name is changed to be REDSOCKS2 since this release to distinguish with original redsocks. This variant is useful for anti-GFW (Great Fire Wall).
+
+Package: shadow-tls
+Version: 0.2.25-r1
+Depends: libc
+Source: /feed/helloworld/shadow-tls
+SourceName: shadow-tls
+License: MIT
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/ihciah/shadow-tls
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 3379200
+Filename: shadow-tls_0.2.25-r1_x86_64.ipk
+Size: 1594493
+SHA256sum: 711a23621491c678aa8419ea66e24c872698f30c9e194e87a08c7ea1e2f9f9ea
+Description:  A proxy to expose real tls handshake to the firewall.
+ 
+ It works like trojan but it does not require signing certificate.
+ The firewall will see real tls handshake with valid certificate
+ that you choose.
+
+Package: shadowsocks-libev-config
+Version: 3.3.5-r13
+Depends: libc
+Source: /feed/helloworld/shadowsocks-libev
+SourceName: shadowsocks-libev
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-libev
+CPE-ID: cpe:/a:shadowsocks:shadowsocks-libev
+Maintainer: Yousong Zhou <yszhou4tech@gmail.com>
+Architecture: x86_64
+Installed-Size: 10240
+Filename: shadowsocks-libev-config_3.3.5-r13_x86_64.ipk
+Size: 1334
+SHA256sum: d50cd5922ea8d2734d341c4c8b66d13b27f7538faa284b4d9da009e16da30338
+Description:  shadowsocks-libev config scripts
+
+Package: shadowsocks-libev-ss-local
+Version: 3.3.5-r13
+Depends: libc, libev, libmbedtls21, libpthread, libsodium, shadowsocks-libev-config, libpcre2
+Source: /feed/helloworld/shadowsocks-libev
+SourceName: shadowsocks-libev
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-libev
+CPE-ID: cpe:/a:shadowsocks:shadowsocks-libev
+Maintainer: Yousong Zhou <yszhou4tech@gmail.com>
+Architecture: x86_64
+Installed-Size: 133120
+Filename: shadowsocks-libev-ss-local_3.3.5-r13_x86_64.ipk
+Size: 52445
+SHA256sum: 7c458b899196b08b783054b4c5bd87932fbaf6ea5d9e75a19d362500a8482be3
+Description:  shadowsocks-libev ss-local
+
+Package: shadowsocks-libev-ss-redir
+Version: 3.3.5-r13
+Depends: libc, libev, libmbedtls21, libpthread, libsodium, shadowsocks-libev-config
+Source: /feed/helloworld/shadowsocks-libev
+SourceName: shadowsocks-libev
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-libev
+CPE-ID: cpe:/a:shadowsocks:shadowsocks-libev
+Maintainer: Yousong Zhou <yszhou4tech@gmail.com>
+Architecture: x86_64
+Installed-Size: 112640
+Filename: shadowsocks-libev-ss-redir_3.3.5-r13_x86_64.ipk
+Size: 47105
+SHA256sum: a9e433342e43298e3218c74d8256c60a2dd768de1ed0362309ca9e6383ec93ca
+Description:  shadowsocks-libev ss-redir
+
+Package: shadowsocks-libev-ss-rules
+Version: 3.3.5-r13
+Depends: libc, firewall4, ip, resolveip, ucode, ucode-mod-fs, shadowsocks-libev-ss-redir, shadowsocks-libev-config, kmod-nft-tproxy
+Source: /feed/helloworld/shadowsocks-libev
+SourceName: shadowsocks-libev
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-libev
+CPE-ID: cpe:/a:shadowsocks:shadowsocks-libev
+Maintainer: Yousong Zhou <yszhou4tech@gmail.com>
+Architecture: x86_64
+Installed-Size: 20480
+Filename: shadowsocks-libev-ss-rules_3.3.5-r13_x86_64.ipk
+Size: 2730
+SHA256sum: 376ba53635b682ed5a62653abd519b402e27c81fb0d6545639072c5e8c0dcfa8
+Description:  shadowsocks-libev ss-rules
+
+Package: shadowsocks-libev-ss-server
+Version: 3.3.5-r13
+Depends: libc, libev, libmbedtls21, libpthread, libsodium, shadowsocks-libev-config, libcares, libpcre2
+Source: /feed/helloworld/shadowsocks-libev
+SourceName: shadowsocks-libev
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-libev
+CPE-ID: cpe:/a:shadowsocks:shadowsocks-libev
+Maintainer: Yousong Zhou <yszhou4tech@gmail.com>
+Architecture: x86_64
+Installed-Size: 143360
+Filename: shadowsocks-libev-ss-server_3.3.5-r13_x86_64.ipk
+Size: 57156
+SHA256sum: fcb950663f80554d9213846a6f189fcf0ce4c565ee4931f15e5061b9b62b87c5
+Description:  shadowsocks-libev ss-server
+
+Package: shadowsocks-libev-ss-tunnel
+Version: 3.3.5-r13
+Depends: libc, libev, libmbedtls21, libpthread, libsodium, shadowsocks-libev-config
+Source: /feed/helloworld/shadowsocks-libev
+SourceName: shadowsocks-libev
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-libev
+CPE-ID: cpe:/a:shadowsocks:shadowsocks-libev
+Maintainer: Yousong Zhou <yszhou4tech@gmail.com>
+Architecture: x86_64
+Installed-Size: 112640
+Filename: shadowsocks-libev-ss-tunnel_3.3.5-r13_x86_64.ipk
+Size: 45239
+SHA256sum: 04cec956252675069245f37517665aacf4101d99a74750bc32e2959dc090425f
+Description:  shadowsocks-libev ss-tunnel
+
+Package: shadowsocks-rust-sslocal
+Version: 1.25.0-r1
+Depends: libc
+Source: /feed/helloworld/shadowsocks-rust
+SourceName: shadowsocks-rust
+License: MIT
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-rust
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 9113600
+Filename: shadowsocks-rust-sslocal_1.25.0-r1_x86_64.ipk
+Size: 4067500
+SHA256sum: c707c932289fa5796f6c5c16a86d9e7fa8b47829964e05e1d116905c16e4ee91
+Description:  shadowsocks-rust sslocal
+
+Package: shadowsocks-rust-ssmanager
+Version: 1.25.0-r1
+Depends: libc
+Source: /feed/helloworld/shadowsocks-rust
+SourceName: shadowsocks-rust
+License: MIT
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-rust
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 7403520
+Filename: shadowsocks-rust-ssmanager_1.25.0-r1_x86_64.ipk
+Size: 3321290
+SHA256sum: f165a7ffe9962de7f0327ff89fc44dde7f4f059e96e47287b6b116d8383fa1ff
+Description:  shadowsocks-rust ssmanager
+
+Package: shadowsocks-rust-ssserver
+Version: 1.25.0-r1
+Depends: libc
+Source: /feed/helloworld/shadowsocks-rust
+SourceName: shadowsocks-rust
+License: MIT
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-rust
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 7280640
+Filename: shadowsocks-rust-ssserver_1.25.0-r1_x86_64.ipk
+Size: 3266653
+SHA256sum: 95ad30e05505bb2292438889780365456fb9f79aee7dccda463c5b90298a207c
+Description:  shadowsocks-rust ssserver
+
+Package: shadowsocks-rust-ssservice
+Version: 1.25.0-r1
+Depends: libc
+Source: /feed/helloworld/shadowsocks-rust
+SourceName: shadowsocks-rust
+License: MIT
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-rust
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 9543680
+Filename: shadowsocks-rust-ssservice_1.25.0-r1_x86_64.ipk
+Size: 4253877
+SHA256sum: 3c3f2019fe85d24b306493d4b61d97bd6a9c3e1e7b31ae107daa5e9da3f41779
+Description:  shadowsocks-rust ssservice
+
+Package: shadowsocks-rust-ssurl
+Version: 1.25.0-r1
+Depends: libc
+Source: /feed/helloworld/shadowsocks-rust
+SourceName: shadowsocks-rust
+License: MIT
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/shadowsocks-rust
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 2129920
+Filename: shadowsocks-rust-ssurl_1.25.0-r1_x86_64.ipk
+Size: 951739
+SHA256sum: c334d29cb9d3450c4cd0c8a9caf8de0df9dcc3a3c4db15b6ebcaf561835a44e2
+Description:  shadowsocks-rust ssurl
+
+Package: shadowsocksr-libev-ssr-check
+Version: 2.5.6-r13
+Depends: libc, libev, libsodium, libopenssl3, libpthread, libpcre2, libudns, zlib
+Source: /feed/helloworld/shadowsocksr-libev
+SourceName: shadowsocksr-libev
+License: GPL-3.0
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocksrr/shadowsocksr-libev
+Architecture: x86_64
+Installed-Size: 20480
+Filename: shadowsocksr-libev-ssr-check_2.5.6-r13_x86_64.ipk
+Size: 3075
+SHA256sum: 2762e3b9276e875b275baff586198d9880137c8fbb9bdf299340caf4baf0e8c0
+Description:  shadowsocksr-libev ssr-check
+
+Package: shadowsocksr-libev-ssr-local
+Version: 2.5.6-r13
+Depends: libc, libev, libsodium, libopenssl3, libpthread, libpcre2, libudns, zlib
+Source: /feed/helloworld/shadowsocksr-libev
+SourceName: shadowsocksr-libev
+License: GPL-3.0
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocksrr/shadowsocksr-libev
+Architecture: x86_64
+Installed-Size: 143360
+Filename: shadowsocksr-libev-ssr-local_2.5.6-r13_x86_64.ipk
+Size: 63560
+SHA256sum: 97891ed90cf01bb0add681a31b14a22560afb2642e48e9535a0a652676ceb70e
+Description:  shadowsocksr-libev ssr-local
+
+Package: shadowsocksr-libev-ssr-nat
+Version: 2.5.6-r13
+Depends: libc, libev, libsodium, libopenssl3, libpthread, libpcre2, libudns, zlib
+Source: /feed/helloworld/shadowsocksr-libev
+SourceName: shadowsocksr-libev
+License: GPL-3.0
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocksrr/shadowsocksr-libev
+Architecture: x86_64
+Installed-Size: 10240
+Filename: shadowsocksr-libev-ssr-nat_2.5.6-r13_x86_64.ipk
+Size: 3010
+SHA256sum: 72de466ee183744d6472d3add1e08038f58db2c3024b82e776670250a26d1471
+Description:  shadowsocksr-libev ssr-nat
+
+Package: shadowsocksr-libev-ssr-redir
+Version: 2.5.6-r13
+Depends: libc, libev, libsodium, libopenssl3, libpthread, libpcre2, libudns, zlib
+Source: /feed/helloworld/shadowsocksr-libev
+SourceName: shadowsocksr-libev
+License: GPL-3.0
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocksrr/shadowsocksr-libev
+Architecture: x86_64
+Installed-Size: 133120
+Filename: shadowsocksr-libev-ssr-redir_2.5.6-r13_x86_64.ipk
+Size: 56764
+SHA256sum: ee9849c26649c9efa5a5b067f9108492b8c40c36c61b97bc76a60b0c34c0a1a3
+Description:  shadowsocksr-libev ssr-redir
+
+Package: shadowsocksr-libev-ssr-server
+Version: 2.5.6-r13
+Depends: libc, libev, libsodium, libopenssl3, libpthread, libpcre2, libudns, zlib
+Source: /feed/helloworld/shadowsocksr-libev
+SourceName: shadowsocksr-libev
+License: GPL-3.0
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocksrr/shadowsocksr-libev
+Architecture: x86_64
+Installed-Size: 153600
+Filename: shadowsocksr-libev-ssr-server_2.5.6-r13_x86_64.ipk
+Size: 66739
+SHA256sum: 995b047abfadd2419d8f78648caba1df0da606acdc49709358a86ad34e3c1d2c
+Description:  shadowsocksr-libev ssr-server
+
+Package: simple-obfs-client
+Version: 0.0.5-r3
+Depends: libc, libpthread, libev
+Provides: simple-obfs
+Source: /feed/helloworld/simple-obfs
+SourceName: simple-obfs
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/simple-obfs
+Maintainer: Jian Chang <aa65535@live.com>
+Architecture: x86_64
+Installed-Size: 81920
+Filename: simple-obfs-client_0.0.5-r3_x86_64.ipk
+Size: 31226
+SHA256sum: f01e9fb66ba7a9d960fdc020714aa3a7dd18b24b64a87bc75b1735cccb768c16
+Description:  Simple-obfs is a simple obfusacting tool, designed as plugin server of shadowsocks.
+
+Package: simple-obfs-server
+Version: 0.0.5-r3
+Depends: libc, libpthread, libev
+Source: /feed/helloworld/simple-obfs
+SourceName: simple-obfs
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/shadowsocks/simple-obfs
+Maintainer: Jian Chang <aa65535@live.com>
+Architecture: x86_64
+Installed-Size: 81920
+Filename: simple-obfs-server_0.0.5-r3_x86_64.ipk
+Size: 33627
+SHA256sum: 2c6d509da61de516d092117a2d61c4a98c25461e0fd5f655711b152f23c622ab
+Description:  Simple-obfs is a simple obfusacting tool, designed as plugin server of shadowsocks.
+
+Package: sing-box-tiny
+Version: 1.15.0_alpha16-r1
+Depends: libc, ca-bundle, kmod-inet-diag
+Provides: sing-box
+Source: /feed/helloworld/sing-box
+SourceName: sing-box
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Section: net
+Require-User: sing-box=5566:sing-box=5566
+SourceDateEpoch: 1796379403
+URL: https://sing-box.sagernet.org/
+CPE-ID: cpe:/a:sagernet:sing-box
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 47923200
+Filename: sing-box-tiny_1.15.0_alpha16-r1_x86_64.ipk
+Size: 17294618
+SHA256sum: a24beacfa779212246b5d6b728ec23f4253718b1b8bc0ea66c2e92c74e4f2f1f
+Description:  Sing-box is a universal proxy platform which supports hysteria, SOCKS, Shadowsocks,
+ ShadowTLS, Tor, trojan, VLess, VMess, WireGuard and so on.
+
+Package: sing-box
+Version: 1.15.0_alpha16-r1
+Depends: libc, ca-bundle, kmod-inet-diag, kmod-netlink-diag, kmod-tun
+Conflicts: sing-box-tiny
+Source: /feed/helloworld/sing-box
+SourceName: sing-box
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Section: net
+Require-User: sing-box=5566:sing-box=5566
+SourceDateEpoch: 1796379403
+URL: https://sing-box.sagernet.org/
+CPE-ID: cpe:/a:sagernet:sing-box
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 64040960
+Filename: sing-box_1.15.0_alpha16-r1_x86_64.ipk
+Size: 23104469
+SHA256sum: 6bb77c969505811c9e277807274bea5501007eecffaf52812d5cfa7c71488a3e
+Description:  Sing-box is a universal proxy platform which supports hysteria, SOCKS, Shadowsocks,
+ ShadowTLS, Tor, trojan, VLess, VMess, WireGuard and so on.
+
+Package: tcping
+Version: 0.3-r1
+Depends: libc
+Source: /feed/helloworld/tcping
+SourceName: tcping
+License: GPL-2.0-only
+LicenseFiles: license.txt
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/jlyo/tcping
+Architecture: x86_64
+Installed-Size: 20480
+Filename: tcping_0.3-r1_x86_64.ipk
+Size: 4432
+SHA256sum: 68a32fb2d02bf1dbcbaf155e152f073e10bd898261f1b87b752922e37073434a
+Description:  tcping measures the latency of a tcp-connection
+
+Package: v2ray-geoip
+Version: 202611260018.1
+Depends: libc
+Source: /feed/helloworld/v2ray-geodata
+SourceName: v2ray-geodata
+License: CC-BY-SA-4.0
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://www.v2fly.org
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: all
+Installed-Size: 16680960
+Filename: v2ray-geoip_202611260018.1_all.ipk
+Size: 3465624
+SHA256sum: a8d894fafde75c94872f53c3a3104b1f8e6d031176d2f6e8b6fc26be6a04be2a
+Description:  GeoIP List for V2Ray
+
+Package: v2ray-geosite
+Version: 202611262204.1
+Depends: libc
+Source: /feed/helloworld/v2ray-geodata
+SourceName: v2ray-geodata
+License: MIT
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://www.v2fly.org
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: all
+Installed-Size: 11571200
+Filename: v2ray-geosite_202611262204.1_all.ipk
+Size: 3798775
+SHA256sum: 3e1c33e246d980b273aec097e439c5bb1181129f5e6a3366e826165182f8ed21
+Description:  Geosite List for V2Ray
+
+Package: v2ray-plugin
+Version: 5.57.0-r1
+Depends: libc, ca-bundle
+Source: /feed/helloworld/v2ray-plugin
+SourceName: v2ray-plugin
+License: MIT
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/teddysun/v2ray-plugin
+Maintainer: madeye <max.c.lv@gmail.com>
+Architecture: x86_64
+Installed-Size: 18216960
+Filename: v2ray-plugin_5.57.0-r1_x86_64.ipk
+Size: 6972375
+SHA256sum: 133e2e55e1745cf2f6bc2fc2f7d83a403c47c1f74b3cbd33350f161f50af4d23
+Description:  SIP003 plugin for shadowsocks, based on v2ray
+
+Package: xray-core
+Version: 26.11.9-r1
+Depends: libc, ca-bundle
+Source: /feed/helloworld/xray-core
+SourceName: Xray-core
+License: MPL-2.0
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://xtls.github.io
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 32399360
+Filename: xray-core_26.11.9-r1_x86_64.ipk
+Size: 12292856
+SHA256sum: 53415d3011a0ab79ae2b64158fade822736d82f0bb82d6d179fe772f4533e12c
+Description:  Xray, Penetrates Everything. It helps you to build your own computer network.
+ It secures your network connections and thus protects your privacy.
+
+Package: xray-plugin
+Version: 1.8.24-r1
+Depends: libc, ca-bundle
+Source: /feed/helloworld/xray-plugin
+SourceName: xray-plugin
+License: MIT
+LicenseFiles: LICENSE
+Section: net
+SourceDateEpoch: 1796379403
+URL: https://github.com/teddysun/xray-plugin
+Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
+Architecture: x86_64
+Installed-Size: 20531200
+Filename: xray-plugin_1.8.24-r1_x86_64.ipk
+Size: 7835765
+SHA256sum: b82468ca6177a92119d05c1e4c9feae05d078947d82599931ee6339bea5ef4c3
+Description:  SIP003 plugin for Shadowsocks, based on Xray
+
