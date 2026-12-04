@@ -9,7 +9,7 @@
 ![Arch](https://img.shields.io/badge/arch-x86__64%20%7C%20aarch64-4B8BBE?style=flat-square)
 ![Feed](https://img.shields.io/badge/feed-usign%20%2B%20apk%20signed-success?style=flat-square)
 
-[opkg.tatalvpai.vip](https://opkg.tatalvpai.vip/) · [English](README.md)
+[软件源](https://opkg.tatalvpai.vip/) · [English](README.md)
 
 </div>
 
