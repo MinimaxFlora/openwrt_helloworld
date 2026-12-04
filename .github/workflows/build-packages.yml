@@ -12,19 +12,10 @@ permissions:
   contents: write
 
 env:
-  # honk/honk_toolchain.sh pins this through honk's .github/ci/pins.env.
   BPF_LINKER_VERSION: 0.11.0
   ZIG_VERSION: ${{ inputs.zig_version || '0.17.1' }}
 
 jobs:
-  # ---------------------------------------------------------------------------
-  # dae / honk 的二进制包没有源码编译能力:
-  #   dae  -> 需要 host 上的 go + clang + llvm-strip + git + 网络
-  #   honk -> 需要 host 上的 cargo + rustup(nightly) + zig + cargo-zigbuild + bpf-linker
-  # openwrt SDK 容器里这些都没有(它只装 OpenWrt 自己的 host 工具链),
-  # 所以必须先在 runner 上把 files/dae.bin、files/honk-core.bin 编出来,
-  # 再让 SDK 只做"打包"这一步。
-  # ---------------------------------------------------------------------------
   cores:
     name: cores-${{ matrix.core_arch }}
     runs-on: ubuntu-24.04
@@ -32,8 +23,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # x86_64 与 aarch64_generic 共用同一个 arm64 静态二进制,
-        # 所以 aarch64_cortex-a53 也复用这一份。
         core_arch:
           - x86_64
           - aarch64_generic
@@ -59,24 +48,17 @@ jobs:
       - name: Install host build tools
         run: |
           set -euo pipefail
-          # clang + llvm-strip: dae 的 bpf2go 与 honk 的 bindgen
-          # libclang-dev: bindgen 运行时需要
-          # cmake/zstd: cargo-zigbuild 依赖链与本仓库的 bpf-linker 解压
-          # runner 镜像自带 Chrome / Microsoft 源，偶尔 Hash Sum mismatch 直接打断 apt update，
-          # 这里先摘掉（本任务不从这两个源装任何东西）。
           sudo grep -lE 'dl\.google\.com|packages\.microsoft\.com' /etc/apt/sources.list.d/* 2>/dev/null | xargs -r sudo rm -f || true
           sudo apt-get -o Acquire::Retries=5 update
           sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
             clang llvm libclang-dev cmake ninja-build zstd file
 
-      # Go 1.27+ （dae 的 go.mod 要求 >= 1.27.4，GOTOOLCHAIN=auto 会自动补齐）
       - name: Set up Go (dae)
         uses: actions/setup-go@v6
         with:
           go-version: stable
           cache: false
 
-      # zig 只是给 honk 做 musl 交叉编译链接用的
       - name: Install zig (honk musl cross linker)
         env:
           ZIG_VERSION: ${{ env.ZIG_VERSION }}
@@ -91,7 +73,6 @@ jobs:
           sudo ln -sf "/opt/zig-${ZIG_VERSION}/zig" /usr/local/bin/zig
           zig version
 
-      # honk: 稳定版工具链编 honk-core，nightly 编 crates/honk-ebpf
       - name: Install Rust toolchains (stable + nightly)
         run: |
           set -euo pipefail
@@ -102,8 +83,6 @@ jobs:
           rustc --version
           rustup toolchain list
 
-      # honk 的 rust-toolchain.toml 会固定具体版本（如 1.100.0 / nightly-YYYY-MM-DD），
-      # rustup 的"按需自动安装"已被标记为 deprecated，这里显式装好。
       - name: Install honk's pinned Rust channels
         run: |
           set -euo pipefail
@@ -215,14 +194,12 @@ jobs:
             *) echo "::error::no prebuilt core for $ARCH"; exit 1 ;;
           esac
           src="cores/cores__${core_arch}"
-          # download-artifact 会把每个 artifact 放在同名子目录里；万一布局变了也兜住
           [ -f "$src/dae.bin" ] || src=$(dirname "$(find cores -type f -name dae.bin | sed -n '1p')")
           [ -f "$src/dae.bin" ] && [ -f "$src/honk-core.bin" ] \
             || { echo "::error::core artifacts are missing for $ARCH"; exit 1; }
 
           install -D -m 0755 "$src/dae.bin"       helloworld/dae/files/dae.bin
           install -D -m 0755 "$src/honk-core.bin" helloworld/honk/files/honk-core.bin
-          # dae/honk 的 Makefile 在 files/*.bin 存在时直接用它，不再调用编译器
           for f in helloworld/dae/files/dae.bin helloworld/honk/files/honk-core.bin; do
             desc=$(file -b "$f")
             echo "$f -> $desc"
@@ -232,11 +209,6 @@ jobs:
       - name: Make the BTF choice resolvable in the SDK
         run: |
           set -euo pipefail
-          # SDK 里没有内核源码，CONFIG_KERNEL_DEBUG_INFO_BTF 永远不满足，
-          # 于是 BTF 选项会落到 vmlinux-btf 这个本仓库并不提供的包上，
-          # dae/honk 就会因为依赖不满足被直接跳过（不产出 ipk）。
-          # 这里把"用内核自带 BTF"设为默认项，让 ipk 能编出来；
-          # 真正缺 BTF 的固件请在 menuconfig 里自己勾 vmlinux-btf 那一项。
           sed -i 's/^[[:space:]]*depends on KERNEL_DEBUG_INFO_BTF[[:space:]]*$/		default y/' \
             helloworld/dae/Makefile helloworld/honk/Makefile
           grep -n -A2 'config DAE_USE_KERNEL_BTF'  helloworld/dae/Makefile
@@ -247,13 +219,6 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}-${{ matrix.tag }}
           FEEDNAME: packages_ci
-          # 这里必须写 feed 里的「源码目录名」——entrypoint 实际执行的是
-          # `make package/<name>/download` 和 `make package/<name>/compile`，
-          # 而 make 只有 package/<目录>/ 这一级目标。写成子包名（sing-box-tiny、
-          # shadowsocks-rust-sslocal、v2ray-geoip…）会得到
-          # "No rule to make target 'package/<name>/download'"，并在 set -ef 下
-          # 直接中断整轮构建。一个目录里的所有子包会一起编译（如 sing-box 目录
-          # 同时产出 sing-box 与 sing-box-tiny，3proxy 目录产出主包+插件+模块）。
           PACKAGES: >-
             3proxy chinadns-ng dae dns2socks-rust dns2socks dns2tcp geoview gn honk hysteria ipt2socks
             lua-neturl luci-app-daeuniverse luci-app-fchomo luci-app-homeproxy luci-app-momo luci-app-nikki
@@ -375,18 +340,14 @@ jobs:
             echo "::endgroup::"
           done
 
-          # public keys + Pages files
           cp "$GITHUB_WORKSPACE/.github/keys/key-build.pub" "$site/"
           cp "$GITHUB_WORKSPACE/.github/keys/key-build.pem" "$site/"
           cp "$GITHUB_WORKSPACE/.github/pages/favicon.ico" "$site/"
           printf 'opkg.tatalvpai.vip\n' > "$site/CNAME"
           : > "$site/.nojekyll"
 
-          # Caddy-style directory listings (GitHub Pages has no browse)
           python3 "$GITHUB_WORKSPACE/.github/pages/make_index.py" "$site"
 
-
-          # publish as a single fresh commit so the branch never accumulates history
           cd "$site"
           git init -q -b opkg
           git config user.name "github-actions[bot]"
