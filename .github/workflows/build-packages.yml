@@ -35,7 +35,7 @@ jobs:
         run: git clone --depth=1 https://github.com/MinimaxFlora/openwrt_helloworld helloworld
 
       - name: Reuse cargo/go download caches
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -220,7 +220,7 @@ jobs:
           ARCH: ${{ matrix.arch }}-${{ matrix.tag }}
           FEEDNAME: packages_ci
           PACKAGES: >-
-            3proxy chinadns-ng dae dns2socks-rust dns2socks dns2tcp geoview gn honk hysteria ipt2socks
+            3proxy chinadns-ng dae dns2socks-rust dns2socks dns2tcp geoview honk hysteria ipt2socks
             lua-neturl luci-app-daeuniverse luci-app-fchomo luci-app-homeproxy luci-app-momo luci-app-nikki
             luci-app-openclash luci-app-passwall luci-app-passwall2 luci-app-ssr-plus microsocks mihomo
             momo naiveproxy nikki redsocks2 shadow-tls shadowsocks-libev shadowsocks-rust shadowsocksr-libev
@@ -247,9 +247,7 @@ jobs:
           missing=0
           for pkg in dae honk luci-app-daeuniverse; do
             built=$(ls -1 "$src" | grep -E "^${pkg}[_-]" || true)
-            if [ -n "$built" ]; then
-              echo "::notice::$pkg built: $(echo "$built" | tr '\n' ' ')"
-            else
+            if [ -z "$built" ]; then
               echo "::error::$pkg was not built"
               missing=1
             fi
