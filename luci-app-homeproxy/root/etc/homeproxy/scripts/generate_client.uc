@@ -55,9 +55,10 @@ const ntp_server = uci.get(uciconfig, uciinfra, 'ntp_server') || 'time.apple.com
 const ipv6_support = uci.get(uciconfig, ucimain, 'ipv6_support') || '0';
 
 let main_node, main_udp_node, dedicated_udp_node, default_outbound, default_outbound_dns,
-    domain_strategy, dns_server, china_dns_server, dns_default_strategy, dns_default_server,
-    dns_disable_cache, dns_disable_cache_expire, dns_client_subnet,
-    cache_file_store_rdrc, cache_file_rdrc_timeout, direct_domain_list, proxy_domain_list;
+    domain_strategy, sniff_override, dns_server, china_dns_server, dns_default_strategy,
+    dns_default_server, dns_disable_cache, dns_disable_cache_expire, dns_independent_cache,
+    dns_client_subnet, cache_file_store_rdrc, cache_file_rdrc_timeout, direct_domain_list,
+    proxy_domain_list;
 
 if (routing_mode !== 'custom') {
 	main_node = uci.get(uciconfig, ucimain, 'main_node') || 'nil';
@@ -82,12 +83,15 @@ if (routing_mode !== 'custom') {
 	proxy_domain_list = trim(readfile(HP_DIR + '/resources/proxy_list.txt'));
 	if (proxy_domain_list)
 		proxy_domain_list = split(proxy_domain_list, /[\r\n]/);
+
+	sniff_override = uci.get(uciconfig, ucimain, 'sniff_override') ?? uci.get(uciconfig, uciinfra, 'sniff_override') ?? '1';
 } else {
 	/* DNS settings */
 	dns_default_strategy = uci.get(uciconfig, ucidnssetting, 'default_strategy');
 	dns_default_server = uci.get(uciconfig, ucidnssetting, 'default_server');
 	dns_disable_cache = uci.get(uciconfig, ucidnssetting, 'disable_cache');
 	dns_disable_cache_expire = uci.get(uciconfig, ucidnssetting, 'disable_cache_expire');
+	dns_independent_cache = uci.get(uciconfig, ucidnssetting, 'independent_cache');
 	dns_client_subnet = uci.get(uciconfig, ucidnssetting, 'client_subnet');
 	cache_file_store_rdrc = uci.get(uciconfig, ucidnssetting, 'cache_file_store_rdrc'),
 	cache_file_rdrc_timeout = uci.get(uciconfig, ucidnssetting, 'cache_file_rdrc_timeout');
@@ -96,6 +100,7 @@ if (routing_mode !== 'custom') {
 	default_outbound = uci.get(uciconfig, uciroutingsetting, 'default_outbound') || 'nil';
 	default_outbound_dns = uci.get(uciconfig, uciroutingsetting, 'default_outbound_dns') || 'default-dns';
 	domain_strategy = uci.get(uciconfig, uciroutingsetting, 'domain_strategy');
+	sniff_override = uci.get(uciconfig, uciroutingsetting, 'sniff_override') ?? uci.get(uciconfig, ucimain, 'sniff_override') ?? '1';
 }
 
 const proxy_mode = uci.get(uciconfig, ucimain, 'proxy_mode') || 'redirect_tproxy',
@@ -224,7 +229,8 @@ function generate_outbound(node) {
 
 		username: (node.type !== 'ssh') ? node.username : null,
 		user: (node.type === 'ssh') ? node.username : null,
-		password: node.password,
+		password: (node.type !== 'snell') ? node.password : null,
+		psk: (node.type === 'snell') ? node.password : null,
 
 		/* Direct */
 		override_address: node.override_address,
@@ -251,8 +257,14 @@ function generate_outbound(node) {
 		method: node.shadowsocks_encrypt_method,
 		plugin: node.shadowsocks_plugin,
 		plugin_opts: node.shadowsocks_plugin_opts,
-		/* ShadowTLS / Socks */
-		version: (node.type === 'shadowtls') ? strToInt(node.shadowtls_version) : ((node.type === 'socks') ? node.socks_version : null),
+		/* ShadowTLS / Socks / Snell */
+		version: (node.type in ['shadowtls', 'snell']) ? strToInt(node.type === 'snell' ? (node.snell_version || 4) : node.shadowtls_version) : ((node.type === 'socks') ? node.socks_version : null),
+		/* Snell */
+		userkey: (node.type === 'snell') ? node.snell_userkey : null,
+		reuse: (node.type === 'snell') ? strToBool(node.snell_reuse) : null,
+		obfs_mode: (node.type === 'snell' && (node.snell_version === '4' || isEmpty(node.snell_version))) ? node.snell_obfs_mode : null,
+		obfs_host: (node.type === 'snell' && (node.snell_version === '4' || isEmpty(node.snell_version)) && node.snell_obfs_mode === 'http') ? node.snell_obfs_host : null,
+		mode: (node.type === 'snell' && node.snell_version === '6') ? node.snell_mode : null,
 		/* SSH */
 		client_version: node.ssh_client_version,
 		host_key: node.ssh_host_key,
@@ -389,6 +401,16 @@ function get_ruleset(cfg) {
 		push(rules, isEmpty(i) ? null : 'cfg-' + i + '-rule');
 	return rules;
 }
+
+function generate_sniff_rules() {
+	/* 'sniff' was an inbound field and has to be requested by a route rule
+	 * since sb 1.14. It inspects connection protocol/domain metadata for rule matching. */
+	return [{
+		action: 'sniff',
+		timeout: '300ms',
+		override_destination: strToBool(sniff_override)
+	}];
+}
 /* Config helper end */
 
 const config = {};
@@ -429,7 +451,7 @@ config.dns = {
 	rules: [],
 	strategy: dns_default_strategy,
 	disable_cache: strToBool(dns_disable_cache),
-	disable_expire: strToBool(dns_disable_cache_expire),
+	/* 'disable_expire' was removed, 'independent_cache' is deprecated in sb 1.14 */
 	client_subnet: dns_client_subnet
 };
 
@@ -564,7 +586,9 @@ if (!isEmpty(main_node)) {
 			outbound: get_outbound(cfg.outbound),
 			action: cfg.action,
 			server: get_resolver(cfg.server),
-			strategy: cfg.domain_strategy,
+			/* the legacy 'strategy' DNS rule action option is no longer usable
+			 * together with sb 1.14 rule items such as 'ip_version' */
+			strategy: (cfg.ip_version || cfg.query_type) ? null : cfg.domain_strategy,
 			disable_cache: strToBool(cfg.dns_disable_cache),
 			rewrite_ttl: strToInt(cfg.rewrite_ttl),
 			client_subnet: cfg.client_subnet,
@@ -580,7 +604,10 @@ if (!isEmpty(main_node)) {
 	if (isEmpty(config.dns.rules))
 		config.dns.rules = null;
 
-	config.dns.final = get_resolver(dns_default_server);
+	let final_server = get_resolver(dns_default_server);
+	if (final_server === 'system-dns' || isEmpty(final_server))
+		final_server = 'default-dns';
+	config.dns.final = final_server;
 }
 /* DNS end */
 
@@ -781,10 +808,13 @@ config.route = {
 		{
 			inbound: 'dns-in',
 			action: 'hijack-dns'
-		},
-		{
-			action: 'sniff'
 		}
+		/*
+		 * leave for sing-box 1.13.0
+		 * {
+		 * 	action: 'sniff'
+		 * }
+		 */
 	],
 	rule_set: [],
 	auto_detect_interface: isEmpty(default_interface) ? true : null,
@@ -795,10 +825,12 @@ config.route = {
 if (!isEmpty(main_node)) {
 	/* Avoid DNS loop */
 	config.route.default_domain_resolver = {
-		action: 'route',
 		server: (routing_mode === 'bypass_mainland_china') ? 'china-dns' : 'default-dns',
 		strategy: (ipv6_support !== '1') ? 'prefer_ipv4' : null
 	};
+
+	/* Sniffing is no longer an inbound option since sb 1.14 */
+	map(generate_sniff_rules(), (rule) => push(config.route.rules, rule));
 
 	/* Direct list */
 	if (length(direct_domain_list))
@@ -870,10 +902,20 @@ if (!isEmpty(main_node)) {
 	if (isEmpty(config.route.rule_set))
 		config.route.rule_set = null;
 } else if (!isEmpty(default_outbound)) {
+	let default_resolver = get_resolver(default_outbound_dns);
+	if (default_resolver === 'system-dns' || isEmpty(default_resolver)) {
+		let final_dns = get_resolver(dns_default_server);
+		if (final_dns && final_dns !== 'system-dns')
+			default_resolver = final_dns;
+		else
+			default_resolver = 'default-dns';
+	}
 	config.route.default_domain_resolver = {
-		action: 'resolve',
-		server: get_resolver(default_outbound_dns)
+		server: default_resolver
 	};
+
+	/* Sniffing is no longer an inbound option since sb 1.14 */
+	map(generate_sniff_rules(), (rule) => push(config.route.rules, rule));
 
 	if (domain_strategy)
 		push(config.route.rules, {

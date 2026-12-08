@@ -99,7 +99,7 @@ return view.extend({
 		});
 
 		m = new form.Map('homeproxy', _('HomeProxy'),
-			_('The modern ImmortalWrt proxy platform for ARM64/AMD64.'));
+			_('The modern OpenWrt proxy platform for ARM64/AMD64.'));
 
 		s = m.section(form.TypedSection);
 		s.render = function () {
@@ -273,7 +273,7 @@ return view.extend({
 					if (!stubValidator.apply('port', i) && !stubValidator.apply('portrange', i))
 						return _('Expecting: %s').format(_('valid port value'));
 					if (ports.includes(i))
-						return _('Port %s already exists!').format(i);
+						return _('Port %s alrealy exists!').format(i);
 					ports = ports.concat(i);
 				}
 			}
@@ -296,6 +296,12 @@ return view.extend({
 
 		o = s.taboption('routing', form.Flag, 'ipv6_support', _('IPv6 support'));
 		o.default = o.enabled;
+		o.rmempty = false;
+
+		o = s.taboption('routing', form.Flag, 'sniff_override', _('Override destination'),
+			_('Override the connection destination address with the sniffed domain.'));
+		o.default = o.enabled;
+		o.depends({'routing_mode': 'custom', '!reverse': true});
 		o.rmempty = false;
 
 		/* Custom routing settings start */
@@ -348,6 +354,11 @@ return view.extend({
 			_('If set, the requested domain name will be resolved to IP before routing.'));
 		for (let i in hp.dns_strategy)
 			so.value(i, hp.dns_strategy[i]);
+
+		so = ss.option(form.Flag, 'sniff_override', _('Override destination'),
+			_('Override the connection destination address with the sniffed domain.'));
+		so.default = so.enabled;
+		so.rmempty = false;
 
 		so = ss.option(form.ListValue, 'default_outbound', _('Default outbound'),
 			_('Default outbound for connections not matched by any routing rules.'));
@@ -894,6 +905,10 @@ return view.extend({
 		so = ss.option(form.Flag, 'disable_cache', _('Disable DNS cache'));
 
 		so = ss.option(form.Flag, 'disable_cache_expire', _('Disable cache expire'));
+		so.depends('disable_cache', '0');
+
+		so = ss.option(form.Flag, 'independent_cache', _('Independent cache per server'),
+			_('Make each DNS server\'s cache independent for special purposes. If enabled, will slightly degrade performance.'));
 		so.depends('disable_cache', '0');
 
 		so = ss.option(form.Value, 'client_subnet', _('EDNS Client subnet'),
