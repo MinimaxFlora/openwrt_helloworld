@@ -196,10 +196,17 @@ jobs:
           src="cores/cores__${core_arch}"
           [ -f "$src/dae.bin" ] || src=$(dirname "$(find cores -type f -name dae.bin | sed -n '1p')")
           [ -f "$src/dae.bin" ] && [ -f "$src/honk-core.bin" ] \
-            || { echo "::error::core artifacts are missing for $ARCH"; exit 1; }
+            && [ -f "$src/dae.bin.stamp" ] && [ -f "$src/honk-core.bin.stamp" ] \
+            || { echo "::error::core binaries or metadata stamps are missing for $ARCH"; exit 1; }
 
-          install -D -m 0755 "$src/dae.bin"       helloworld/dae/files/dae.bin
+          # Copy both binaries and their build metadata. The package Makefiles use
+          # --if-needed and must see the matching stamp to avoid rebuilding cores
+          # inside the OpenWrt SDK, where the full Go/Rust toolchains are absent.
+          install -D -m 0755 "$src/dae.bin" helloworld/dae/files/dae.bin
+          install -D -m 0644 "$src/dae.bin.stamp" helloworld/dae/files/dae.bin.stamp
           install -D -m 0755 "$src/honk-core.bin" helloworld/honk/files/honk-core.bin
+          install -D -m 0644 "$src/honk-core.bin.stamp" helloworld/honk/files/honk-core.bin.stamp
+
           for f in helloworld/dae/files/dae.bin helloworld/honk/files/honk-core.bin; do
             desc=$(file -b "$f")
             echo "$f -> $desc"
