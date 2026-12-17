@@ -9,16 +9,64 @@ on:
         default: '0.17.1'
 
 permissions:
-  contents: write
+  contents: read
+
+# Serialize runs: publish force-pushes the opkg branch.
+concurrency:
+  group: build-packages
+  cancel-in-progress: false
 
 env:
   BPF_LINKER_VERSION: 0.11.0
   ZIG_VERSION: ${{ inputs.zig_version || '0.17.1' }}
 
 jobs:
+  # Exact-release SDKs only: vmlinux-btf is generated from that kernel's
+  # headers and config, so a branch SDK would mismatch release firmware.
+  # aarch64_generic uses rockchip-armv8 because NanoPi firmware has that
+  # target's kernel.
+  resolve:
+    name: resolve latest point releases
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Resolve latest 24.10.x / 25.12.x release tags
+        id: matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          tags=""
+          for i in 1 2 3; do
+            tags=$(git ls-remote --tags --refs https://github.com/openwrt/openwrt.git 2>/dev/null | awk -F'/' '{print $NF}' | sed 's/^v//' || true)
+            [ -n "$tags" ] && break
+            sleep 2
+          done
+          [ -n "$tags" ] || { echo "::error::failed to fetch OpenWrt release tags"; exit 1; }
+          latest() {
+            echo "$tags" | grep -E "^$1\.[0-9]+$" | sort -V | tail -n 1 || true
+          }
+          v24=$(latest '24\.10')
+          v25=$(latest '25\.12')
+          [ -n "$v24" ] && [ -n "$v25" ] || { echo "::error::failed to resolve point releases"; exit 1; }
+          echo "openwrt-24.10 -> $v24"
+          echo "openwrt-25.12 -> $v25"
+          matrix=$(jq -nc --arg v24 "$v24" --arg v25 "$v25" '{include: [
+            {tag: "openwrt-24.10", sdk: $v24, arch: "aarch64_cortex-a53", target: "aarch64_cortex-a53"},
+            {tag: "openwrt-24.10", sdk: $v24, arch: "aarch64_generic", target: "rockchip-armv8"},
+            {tag: "openwrt-24.10", sdk: $v24, arch: "x86_64", target: "x86_64"},
+            {tag: "openwrt-25.12", sdk: $v25, arch: "aarch64_cortex-a53", target: "aarch64_cortex-a53"},
+            {tag: "openwrt-25.12", sdk: $v25, arch: "aarch64_generic", target: "rockchip-armv8"},
+            {tag: "openwrt-25.12", sdk: $v25, arch: "x86_64", target: "x86_64"}
+          ]}')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  # dae/honk cores need full Go/Rust/eBPF toolchains absent from the SDK,
+  # so they are prebuilt here and packaged as-is in the build job.
   cores:
     name: cores-${{ matrix.core_arch }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -31,8 +79,8 @@ jobs:
       - name: Free disk space
         uses: sbwml/actions@free-disk
 
-      - name: Clone feed
-        run: git clone --depth=1 https://github.com/MinimaxFlora/openwrt_helloworld helloworld
+      - name: Checkout
+        uses: actions/checkout@v7
 
       - name: Reuse cargo/go download caches
         uses: actions/cache@v6
@@ -41,7 +89,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             ~/go/pkg/mod
-          key: cores-${{ matrix.core_arch }}-${{ hashFiles('helloworld/dae/Makefile', 'helloworld/honk/Makefile') }}
+          key: cores-${{ matrix.core_arch }}-${{ hashFiles('dae/Makefile', 'honk/Makefile') }}
           restore-keys: |
             cores-${{ matrix.core_arch }}-
 
@@ -86,8 +134,8 @@ jobs:
       - name: Install honk's pinned Rust channels
         run: |
           set -euo pipefail
-          url=$(sed -n 's/^HONK_SRC_URL:=//p' helloworld/honk/Makefile | sed -n '1p')
-          rev=$(sed -n 's/^HONK_SRC_VERSION:=//p' helloworld/honk/Makefile | sed -n '1p')
+          url=$(sed -n 's/^HONK_SRC_URL:=//p' honk/Makefile | sed -n '1p')
+          rev=$(sed -n 's/^HONK_SRC_VERSION:=//p' honk/Makefile | sed -n '1p')
           repo=${url#https://github.com/}; repo=${repo%.git}
           raw="https://raw.githubusercontent.com/$repo/$rev"
           channel() {
@@ -116,7 +164,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          ./helloworld/dae/build_dae_core.sh "$CORE_ARCH" "$PWD/out/dae.bin"
+          ./dae/build_dae_core.sh "$CORE_ARCH" "$PWD/out/dae.bin"
 
       - name: Build honk core
         env:
@@ -124,7 +172,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          ./helloworld/honk/build_honk_core.sh "$CORE_ARCH" "$PWD/out/honk-core.bin"
+          ./honk/build_honk_core.sh "$CORE_ARCH" "$PWD/out/honk-core.bin"
 
       - name: Verify cores
         env:
@@ -154,28 +202,32 @@ jobs:
           compression-level: 0
 
   build:
-    name: ${{ matrix.tag }}-${{ matrix.arch }}
-    needs: cores
-    runs-on: ubuntu-24.04
+    name: ${{ matrix.tag }}-${{ matrix.arch }} (SDK ${{ matrix.target }}-${{ matrix.sdk }})
+    needs: [resolve, cores]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 240
     strategy:
       fail-fast: false
-      matrix:
-        arch:
-          - aarch64_cortex-a53
-          - aarch64_generic
-          - x86_64
-        tag:
-          - openwrt-24.10
-          - openwrt-25.12
-
+      matrix: ${{ fromJson(needs.resolve.outputs.matrix) }}
     steps:
       - name: Free disk space
         uses: sbwml/actions@free-disk
 
-      - name: Clone feeds
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Assemble feed
+        shell: bash
         run: |
-          git clone --depth=1 https://github.com/MinimaxFlora/openwrt_helloworld helloworld
-          git clone --depth=1 https://github.com/sbwml/feeds_packages_lang_node-prebuilt node
+          set -euo pipefail
+          mkdir -p staging_feed artifacts dl
+          for d in */; do
+            [ -f "$d/Makefile" ] && cp -a "$d" staging_feed/
+          done
+          count=$(find staging_feed -maxdepth 2 -name Makefile | wc -l)
+          echo "Package Makefiles in feed: $count"
+          ls staging_feed
+          [ "$count" -gt 0 ]
 
       - name: Download prebuilt cores
         uses: actions/download-artifact@v8
@@ -199,89 +251,154 @@ jobs:
             && [ -f "$src/dae.bin.stamp" ] && [ -f "$src/honk-core.bin.stamp" ] \
             || { echo "::error::core binaries or metadata stamps are missing for $ARCH"; exit 1; }
 
-          # Copy both binaries and their build metadata. The package Makefiles use
-          # --if-needed and must see the matching stamp to avoid rebuilding cores
-          # inside the OpenWrt SDK, where the full Go/Rust toolchains are absent.
-          install -D -m 0755 "$src/dae.bin" helloworld/dae/files/dae.bin
-          install -D -m 0644 "$src/dae.bin.stamp" helloworld/dae/files/dae.bin.stamp
-          install -D -m 0755 "$src/honk-core.bin" helloworld/honk/files/honk-core.bin
-          install -D -m 0644 "$src/honk-core.bin.stamp" helloworld/honk/files/honk-core.bin.stamp
+          # The stamps must travel with the binaries: the package Makefiles
+          # use --if-needed and would otherwise rebuild the cores in the SDK.
+          install -D -m 0755 "$src/dae.bin" staging_feed/dae/files/dae.bin
+          install -D -m 0644 "$src/dae.bin.stamp" staging_feed/dae/files/dae.bin.stamp
+          install -D -m 0755 "$src/honk-core.bin" staging_feed/honk/files/honk-core.bin
+          install -D -m 0644 "$src/honk-core.bin.stamp" staging_feed/honk/files/honk-core.bin.stamp
 
-          for f in helloworld/dae/files/dae.bin helloworld/honk/files/honk-core.bin; do
+          for f in staging_feed/dae/files/dae.bin staging_feed/honk/files/honk-core.bin; do
             desc=$(file -b "$f")
             echo "$f -> $desc"
             grep -q "$expect" <<<"$desc" || { echo "::error::$f arch mismatch (want $expect)"; exit 1; }
           done
 
+      # The SDK kernel has no BTF config, so the choice would not resolve;
+      # vmlinux-btf is built standalone for firmware without kernel BTF.
       - name: Make the BTF choice resolvable in the SDK
         run: |
           set -euo pipefail
-          sed -i 's/^[[:space:]]*depends on KERNEL_DEBUG_INFO_BTF[[:space:]]*$/		default y/' \
-            helloworld/dae/Makefile helloworld/honk/Makefile
-          grep -n -A2 'config DAE_USE_KERNEL_BTF'  helloworld/dae/Makefile
-          grep -n -A2 'config HONK_USE_KERNEL_BTF' helloworld/honk/Makefile
+          sed -i 's/^[[:space:]]*depends on KERNEL_DEBUG_INFO_BTF[[:space:]]*$/\t\tdefault y/' \
+            staging_feed/dae/Makefile staging_feed/honk/Makefile
+          grep -n -A2 'config DAE_USE_KERNEL_BTF'  staging_feed/dae/Makefile
+          grep -n -A2 'config HONK_USE_KERNEL_BTF' staging_feed/honk/Makefile
 
-      - name: Build Packages
-        uses: sbwml/openwrt-gh-action-sdk@helloworld
+      # Pin by digest so the SDK cannot drift between runs. dwarves provides
+      # pahole, which vmlinux-btf needs and the SDK image lacks.
+      - name: Prepare official OpenWrt SDK image
+        id: sdk-image
+        shell: bash
         env:
-          ARCH: ${{ matrix.arch }}-${{ matrix.tag }}
-          FEEDNAME: packages_ci
+          SDK_TARGET: ${{ matrix.target }}
+          SDK_VERSION: ${{ matrix.sdk }}
+        run: |
+          set -euo pipefail
+          source_image="docker.io/openwrt/sdk:${SDK_TARGET}-${SDK_VERSION}"
+          image="openwrt-sdk-ready:${SDK_TARGET}-${SDK_VERSION}"
+          digest=""
+          for attempt in 1 2 3; do
+            if digest=$(docker buildx imagetools inspect "$source_image" --format '{{.Manifest.Digest}}'); then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep 2
+          done
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "SDK image: $source_image@$digest"
+          dockerfile="$RUNNER_TEMP/sdk-initialize.Dockerfile"
+          cat > "$dockerfile" <<'DOCKERFILE'
+          ARG SDK_BASE
+          FROM ${SDK_BASE}
+          USER root
+          RUN apt-get update \
+              && apt-get install -y --no-install-recommends dwarves \
+              && rm -rf /var/lib/apt/lists/*
+          USER buildbot
+          WORKDIR /builder
+          ENV UPSTREAM_URL=https://downloads.openwrt.org
+          RUN set -eu; \
+              if [ ! -x scripts/feeds ]; then bash setup.sh; fi; \
+              test -x scripts/feeds; \
+              test -f feeds.conf.default; \
+              rm -f setup.sh; \
+              pahole --version
+          LABEL org.openwrt.sdk.initialized="1"
+          DOCKERFILE
+          docker build --platform linux/amd64 --progress=plain \
+            --build-arg "SDK_BASE=docker.io/openwrt/sdk@$digest" \
+            --tag "$image" - < "$dockerfile"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      - name: Compile packages in OpenWrt SDK container
+        shell: bash
+        env:
           PACKAGES: >-
             3proxy chinadns-ng dae dns2socks-rust dns2socks dns2tcp geoview honk hysteria ipt2socks
             lua-neturl luci-app-daeuniverse luci-app-fchomo luci-app-homeproxy luci-app-momo luci-app-nikki
             luci-app-openclash luci-app-passwall luci-app-passwall2 luci-app-ssr-plus microsocks mihomo
             momo naiveproxy nikki redsocks2 shadow-tls shadowsocks-libev shadowsocks-rust shadowsocksr-libev
-            simple-obfs sing-box tcping tuic-client v2ray-geodata v2ray-plugin xray-core xray-plugin
-          NO_REFRESH_CHECK: true
-          IGNORE_ERRORS: true
-
-      - name: Check build output
+            simple-obfs sing-box tcping tuic-client v2ray-geodata v2ray-plugin vmlinux-btf xray-core xray-plugin
         run: |
           set -euo pipefail
-          src="bin/packages/${{ matrix.arch }}/packages_ci"
-          if [ ! -d "$src" ]; then
-            echo "::error::build produced no output directory: $src"
-            exit 1
-          fi
-          count=$(find "$src" -maxdepth 1 -type f \( -name '*.ipk' -o -name '*.apk' \) | wc -l)
-          echo "built packages: $count"
-          ls -lh "$src" | sed -n '1,60p'
-          if [ "$count" -eq 0 ]; then
-            echo "::error::no .ipk/.apk files were produced"
-            exit 1
-          fi
+          docker run --rm \
+            --user root \
+            -e PACKAGES \
+            -v "${{ github.workspace }}/staging_feed:/feed:ro" \
+            -v "${{ github.workspace }}/artifacts:/artifacts" \
+            -v "${{ github.workspace }}/dl:/builder/dl" \
+            -v "${{ github.workspace }}/.github/scripts/build_in_container.sh:/build.sh:ro" \
+            "${{ steps.sdk-image.outputs.image }}" \
+            bash /build.sh
 
+      - name: Check build output
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="artifacts/pkg"
+          btf_count=$(find "$src" -maxdepth 1 -type f \( -name 'vmlinux-btf_*.ipk' -o -name 'vmlinux-btf-*.apk' \) | wc -l)
+          if [ "$btf_count" -ne 1 ]; then
+            echo "::error::expected exactly one vmlinux-btf for ${{ matrix.tag }}/${{ matrix.arch }} (SDK ${{ matrix.target }}-${{ matrix.sdk }}), got $btf_count"
+            exit 1
+          fi
+          echo "built packages: $(find "$src" -maxdepth 1 -type f \( -name '*.ipk' -o -name '*.apk' \) | wc -l)"
+          ls -lh "$src"
           missing=0
-          for pkg in dae honk luci-app-daeuniverse; do
-            built=$(ls -1 "$src" | grep -E "^${pkg}[_-]" || true)
-            if [ -z "$built" ]; then
+          for pkg in dae honk luci-app-daeuniverse vmlinux-btf; do
+            # Version separator required so a longer name cannot satisfy a shorter one.
+            if ! ls -1 "$src" | grep -qE "^${pkg}[_-][0-9]"; then
               echo "::error::$pkg was not built"
               missing=1
             fi
           done
-          [ "$missing" -eq 0 ] || exit 1
+          [ "$missing" -eq 0 ]
+
+      - name: Upload build logs
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-logs__${{ matrix.tag }}__${{ matrix.arch }}
+          path: artifacts/logs
+          if-no-files-found: warn
+          retention-days: 3
 
       - name: Upload packages
         uses: actions/upload-artifact@v7
         with:
           name: pkg__${{ matrix.tag }}__${{ matrix.arch }}
-          path: bin/packages/${{ matrix.arch }}/packages_ci
+          path: artifacts/pkg
           if-no-files-found: error
           compression-level: 0
 
   publish:
     name: sign and publish to opkg branch
-    needs: build
-    runs-on: ubuntu-24.04
+    needs: [build]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - name: Checkout signing tools
         uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github
 
       - name: Download packages
         uses: actions/download-artifact@v8
         with:
-          path: artifacts
           pattern: pkg__*
+          path: artifacts
 
       - name: Sign indexes and publish
         env:
@@ -290,12 +407,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-
-          tools="$GITHUB_WORKSPACE/.github/tools"
-          chmod +x "$tools"/*
-          site="$GITHUB_WORKSPACE/site"
-          mkdir -p "$site"
-
           if [ -z "${OPKG_PRIVATE_KEY:-}" ] || [ -z "${APK_PRIVATE_KEY:-}" ]; then
             echo "::error::OPKG_PRIVATE_KEY / APK_PRIVATE_KEY secrets are missing"
             exit 1
@@ -304,7 +415,14 @@ jobs:
           printf '%s\n' "$APK_PRIVATE_KEY"  > "$RUNNER_TEMP/apk.pem"
           chmod 600 "$RUNNER_TEMP/opkg.sec" "$RUNNER_TEMP/apk.pem"
 
+          tools="$GITHUB_WORKSPACE/.github/tools"
+          chmod +x "$tools"/*
+          site="$GITHUB_WORKSPACE/site"
+          mkdir -p "$site"
+
+          feed_count=0
           for d in artifacts/pkg__*; do
+            [ -d "$d" ] || { echo "::error::no package artifacts downloaded"; exit 1; }
             name=${d##*/}
             tag=${name#pkg__}; tag=${tag%%__*}
             arch=${name##*__}
@@ -312,47 +430,66 @@ jobs:
             echo "::group::$tag/$arch"
             mkdir -p "$out"
             cp -a "$d"/. "$out"/
-
-            if [ "$tag" = "openwrt-24.10" ]; then
-              ( cd "$out"
-                MKHASH="$tools/mkhash" "$tools/ipkg-make-index.sh" . > Packages 2>/dev/null
-                gzip -9nc Packages > Packages.gz
-                "$tools/usign" -S -m Packages -s "$RUNNER_TEMP/opkg.sec" -x Packages.sig
-                echo "signed $(ls *.ipk | wc -l) ipk -> $(stat -c%s Packages.gz) B index"
-              )
-            else
-              ( cd "$out"
-                for f in *.apk; do
-                  "$tools/apk" adbsign --allow-untrusted --sign-key "$RUNNER_TEMP/apk.pem" "$f"
-                done
-                "$tools/apk" mkndx --allow-untrusted --sign-key "$RUNNER_TEMP/apk.pem" \
-                  -d "OpenWrt HelloWorld $tag $arch" -o packages.adb *.apk
-                {
-                  printf '{\n  "version": 2,\n  "architecture": "%s",\n  "packages": {\n' "$arch"
-                  "$tools/apk" adbdump packages.adb | awk '
-                    /^  - name: / { name = $3; next }
-                    name != "" && /^    version: / {
-                      printf "%s    \"%s\": \"%s\"", (n++ ? ",\n" : ""), name, $2
-                      name = ""
-                    }
-                    END { printf "\n" }
-                  '
-                  printf '  }\n}\n'
-                } > index.json
-                echo "signed $(ls *.apk | wc -l) apk -> $(stat -c%s packages.adb) B index"
-              )
+            btf_files=$(find "$out" -maxdepth 1 -type f \( -name 'vmlinux-btf_*.ipk' -o -name 'vmlinux-btf-*.apk' \) | wc -l)
+            if [ "$btf_files" -ne 1 ]; then
+              echo "::error::expected exactly one vmlinux-btf in $out, got $btf_files"
+              exit 1
             fi
+            feed_count=$((feed_count + 1))
+
+            case "$tag" in
+              openwrt-24.10)
+                ( cd "$out"
+                  MKHASH="$tools/mkhash" "$tools/ipkg-make-index.sh" . > Packages 2>/dev/null
+                  gzip -9nc Packages > Packages.gz
+                  "$tools/usign" -S -m Packages -s "$RUNNER_TEMP/opkg.sec" -x Packages.sig
+                  echo "signed $(find . -maxdepth 1 -name '*.ipk' | wc -l) ipk -> $(stat -c%s Packages.gz) B index"
+                )
+                ;;
+              openwrt-25.12)
+                ( cd "$out"
+                  for f in *.apk; do
+                    "$tools/apk" adbsign --allow-untrusted --sign-key "$RUNNER_TEMP/apk.pem" "$f"
+                  done
+                  "$tools/apk" mkndx --allow-untrusted --sign-key "$RUNNER_TEMP/apk.pem" \
+                    -d "OpenWrt HelloWorld $tag $arch" -o packages.adb *.apk
+                  {
+                    printf '{\n  "version": 2,\n  "architecture": "%s",\n  "packages": {\n' "$arch"
+                    "$tools/apk" adbdump packages.adb | awk '
+                      /^  - name: / { name = $3; next }
+                      name != "" && /^    version: / {
+                        printf "%s    \"%s\": \"%s\"", (n++ ? ",\n" : ""), name, $2
+                        name = ""
+                      }
+                      END { printf "\n" }
+                    '
+                    printf '  }\n}\n'
+                  } > index.json
+                  echo "signed $(find . -maxdepth 1 -name '*.apk' | wc -l) apk -> $(stat -c%s packages.adb) B index"
+                )
+                ;;
+              *)
+                echo "::error::unknown feed tag: $tag"
+                exit 1
+                ;;
+            esac
             echo "::endgroup::"
           done
+
+          if [ "$feed_count" -ne 6 ]; then
+            echo "::error::expected 6 feeds (2 series x 3 arch), got $feed_count"
+            exit 1
+          fi
+          find "$site" -type f \( -name 'vmlinux-btf_*.ipk' -o -name 'vmlinux-btf-*.apk' \) | sort
 
           cp "$GITHUB_WORKSPACE/.github/keys/key-build.pub" "$site/"
           cp "$GITHUB_WORKSPACE/.github/keys/key-build.pem" "$site/"
           cp "$GITHUB_WORKSPACE/.github/pages/favicon.ico" "$site/"
           printf 'opkg.tatalvpai.vip\n' > "$site/CNAME"
           : > "$site/.nojekyll"
-
           python3 "$GITHUB_WORKSPACE/.github/pages/make_index.py" "$site"
 
+          # Single force-pushed commit keeps the opkg branch compact.
           cd "$site"
           git init -q -b opkg
           git config user.name "github-actions[bot]"
