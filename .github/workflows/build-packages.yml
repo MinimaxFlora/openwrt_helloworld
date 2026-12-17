@@ -301,7 +301,10 @@ jobs:
           ARG SDK_BASE
           FROM ${SDK_BASE}
           USER root
-          RUN apt-get update \
+          # The SDK base is EOL Debian bullseye; its packages only remain on archive.debian.org.
+          RUN sed -i 's|deb.debian.org|archive.debian.org|g; s|security.debian.org|archive.debian.org|g' \
+                  /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null || true; \
+              apt-get -o Acquire::Check-Valid-Until=false update \
               && apt-get install -y --no-install-recommends dwarves \
               && rm -rf /var/lib/apt/lists/*
           USER buildbot
