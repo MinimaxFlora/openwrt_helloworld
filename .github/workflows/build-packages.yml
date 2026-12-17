@@ -274,8 +274,8 @@ jobs:
           grep -n -A2 'config DAE_USE_KERNEL_BTF'  staging_feed/dae/Makefile
           grep -n -A2 'config HONK_USE_KERNEL_BTF' staging_feed/honk/Makefile
 
-      # Pin by digest so the SDK cannot drift between runs. dwarves provides
-      # pahole, which vmlinux-btf needs and the SDK image lacks.
+      # Pin by digest so the SDK cannot drift between runs. vmlinux-btf
+      # needs pahole >= 1.22, which the SDK image lacks.
       - name: Prepare official OpenWrt SDK image
         id: sdk-image
         shell: bash
@@ -301,11 +301,16 @@ jobs:
           ARG SDK_BASE
           FROM ${SDK_BASE}
           USER root
-          # The SDK base is EOL Debian bullseye; its packages only remain on archive.debian.org.
+          # The SDK base is EOL Debian bullseye; its packages only remain on
+          # archive.debian.org. Bullseye dwarves is pahole 1.20, whose BTF
+          # encoder fails on these kernels; backports has pahole 1.22.
           RUN sed -i 's|deb.debian.org|archive.debian.org|g; s|security.debian.org|archive.debian.org|g' \
                   /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null || true; \
+              echo 'deb http://archive.debian.org/debian bullseye-backports main' \
+                  >> /etc/apt/sources.list; \
               apt-get -o Acquire::Check-Valid-Until=false update \
-              && apt-get install -y --no-install-recommends dwarves \
+              && apt-get install -y --no-install-recommends \
+                  -t bullseye-backports pahole \
               && rm -rf /var/lib/apt/lists/*
           USER buildbot
           WORKDIR /builder
@@ -315,7 +320,8 @@ jobs:
               test -x scripts/feeds; \
               test -f feeds.conf.default; \
               rm -f setup.sh; \
-              pahole --version
+              pahole --version; \
+              pahole --help 2>&1 | grep -q btf_encode_detached
           LABEL org.openwrt.sdk.initialized="1"
           DOCKERFILE
           docker build --platform linux/amd64 --progress=plain \
