@@ -10,7 +10,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "DAE Universe"
-msgstr "DAE Universe"
+msgstr "大鹅宇宙"
 
 msgid "RUNNING"
 msgstr "运行中"
