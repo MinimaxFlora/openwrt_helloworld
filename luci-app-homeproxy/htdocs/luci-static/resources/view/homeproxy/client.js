@@ -85,7 +85,7 @@ return view.extend({
 		let m, s, o, ss, so;
 
 		let features = data[1],
-		    hosts = data[2]?.hosts;
+		    hosts = data[2];
 
 		/* Cache all configured proxy nodes, they will be called multiple times */
 		let proxy_nodes = {};
@@ -99,7 +99,7 @@ return view.extend({
 		});
 
 		m = new form.Map('homeproxy', _('HomeProxy'),
-			_('The modern OpenWrt proxy platform for ARM64/AMD64.'));
+			_('The modern ImmortalWrt proxy platform for ARM64/AMD64.'));
 
 		s = m.section(form.TypedSection);
 		s.render = function () {
@@ -273,7 +273,7 @@ return view.extend({
 					if (!stubValidator.apply('port', i) && !stubValidator.apply('portrange', i))
 						return _('Expecting: %s').format(_('valid port value'));
 					if (ports.includes(i))
-						return _('Port %s alrealy exists!').format(i);
+						return _('Port %s already exists!').format(i);
 					ports = ports.concat(i);
 				}
 			}
@@ -296,12 +296,6 @@ return view.extend({
 
 		o = s.taboption('routing', form.Flag, 'ipv6_support', _('IPv6 support'));
 		o.default = o.enabled;
-		o.rmempty = false;
-
-		o = s.taboption('routing', form.Flag, 'sniff_override', _('Override destination'),
-			_('Override the connection destination address with the sniffed domain.'));
-		o.default = o.enabled;
-		o.depends({'routing_mode': 'custom', '!reverse': true});
 		o.rmempty = false;
 
 		/* Custom routing settings start */
@@ -354,11 +348,6 @@ return view.extend({
 			_('If set, the requested domain name will be resolved to IP before routing.'));
 		for (let i in hp.dns_strategy)
 			so.value(i, hp.dns_strategy[i]);
-
-		so = ss.option(form.Flag, 'sniff_override', _('Override destination'),
-			_('Override the connection destination address with the sniffed domain.'));
-		so.default = so.enabled;
-		so.rmempty = false;
 
 		so = ss.option(form.ListValue, 'default_outbound', _('Default outbound'),
 			_('Default outbound for connections not matched by any routing rules.'));
@@ -905,10 +894,6 @@ return view.extend({
 		so = ss.option(form.Flag, 'disable_cache', _('Disable DNS cache'));
 
 		so = ss.option(form.Flag, 'disable_cache_expire', _('Disable cache expire'));
-		so.depends('disable_cache', '0');
-
-		so = ss.option(form.Flag, 'independent_cache', _('Independent cache per server'),
-			_('Make each DNS server\'s cache independent for special purposes. If enabled, will slightly degrade performance.'));
 		so.depends('disable_cache', '0');
 
 		so = ss.option(form.Value, 'client_subnet', _('EDNS Client subnet'),
@@ -1464,92 +1449,6 @@ return view.extend({
 
 		so = fwtool.addMACOption(ss, 'lan_ip_policy', 'lan_global_proxy_mac_addrs', _('Global proxy MAC-s'), null, hosts);
 		so.depends({'homeproxy.config.routing_mode': 'custom', '!reverse': true});
-
-		so = ss.taboption('lan_ip_policy', form.SectionValue, '_lan_node_rule', form.GridSection, 'lan_node_rule', _('Designated node policy'),
-			_('Bind specific LAN devices to use a designated proxy node instead of the main node while following the current routing mode rules.'));
-		so.depends('homeproxy.config.routing_mode', 'gfwlist');
-		so.depends('homeproxy.config.routing_mode', 'bypass_mainland_china');
-		so.depends('homeproxy.config.routing_mode', 'proxy_mainland_china');
-
-		let lss, lso;
-		lss = so.subsection;
-		lss.addremove = true;
-		lss.rowcolors = true;
-		lss.sortable = true;
-		lss.nodescriptions = true;
-		lss.modaltitle = L.bind(hp.loadModalTitle, this, _('Designated node rule'), _('Add a designated node rule'), data[0]);
-		lss.sectiontitle = L.bind(hp.loadDefaultLabel, this, data[0]);
-
-		const hostMacs = Object.keys(hosts || {}).sort();
-		const addHostHints = (opt, getValues, getLabel) => {
-			for (let mac of hostMacs) {
-				let host = hosts[mac];
-				for (let val of (getValues(host, mac) || []))
-					opt.value(val, getLabel(val, host, mac));
-			}
-		};
-
-		lso = lss.option(form.Value, 'label', _('Label'));
-		lso.load = L.bind(hp.loadDefaultLabel, this, data[0]);
-		lso.validate = L.bind(hp.validateUniqueValue, this, data[0], 'lan_node_rule', 'label');
-		lso.modalonly = true;
-
-		lso = lss.option(form.Flag, 'enabled', _('Enable'));
-		lso.default = lso.enabled;
-		lso.rmempty = false;
-		lso.editable = true;
-
-		lso = lss.option(form.DynamicList, 'ipv4_addrs', _('IPv4 IP-s'));
-		lso.datatype = 'or(ip4addr, cidr4)';
-		addHostHints(lso, (h) => h.ipaddrs, (ip, h) => h.name ? `${ip} (${h.name})` : ip);
-
-		lso = lss.option(form.DynamicList, 'ipv6_addrs', _('IPv6 IP-s'));
-		lso.datatype = 'or(ip6addr, cidr6)';
-		addHostHints(lso, (h) => h.ip6addrs, (ip, h) => h.name ? `${ip} (${h.name})` : ip);
-		lso.depends('homeproxy.config.ipv6_support', '1');
-
-		lso = lss.option(form.DynamicList, 'mac_addrs', _('MAC-s'));
-		lso.datatype = 'macaddr';
-		addHostHints(lso, (_h, mac) => [mac], (mac, h) => {
-			let hint = h.name || h.ipaddrs?.[0];
-			return hint ? `${mac} (${hint})` : mac;
-		});
-
-		lso = lss.option(form.ListValue, 'node', _('Node'));
-		lso.value('urltest', _('URLTest'));
-		for (let i in proxy_nodes)
-			lso.value(i, proxy_nodes[i]);
-		lso.rmempty = false;
-		lso.editable = true;
-
-		lso = lss.option(hp.CBIStaticList, 'urltest_nodes', _('URLTest nodes'),
-			_('List of nodes to test.'));
-		for (let i in proxy_nodes)
-			lso.value(i, proxy_nodes[i]);
-		lso.depends('node', 'urltest');
-		lso.validate = function(section_id) {
-			let node = this.section.formvalue(section_id, 'node');
-			let value = this.section.formvalue(section_id, 'urltest_nodes');
-			if (section_id && node === 'urltest' && !value?.length)
-				return _('Expecting: %s').format(_('non-empty value'));
-
-			return true;
-		}
-		lso.modalonly = true;
-
-		lso = lss.option(form.Value, 'urltest_interval', _('Test interval'),
-			_('The test interval in seconds.'));
-		lso.datatype = 'uinteger';
-		lso.placeholder = '180';
-		lso.depends('node', 'urltest');
-		lso.modalonly = true;
-
-		lso = lss.option(form.Value, 'urltest_tolerance', _('Test tolerance'),
-			_('The test tolerance in milliseconds.'));
-		lso.datatype = 'uinteger';
-		lso.placeholder = '50';
-		lso.depends('node', 'urltest');
-		lso.modalonly = true;
 		/* LAN IP policy end */
 
 		/* WAN IP policy start */
